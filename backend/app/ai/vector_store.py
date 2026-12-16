@@ -92,12 +92,19 @@ async def close_pinecone_client() -> None:
 
 
 def _ensure_index_sync(index_name: str, dimension: int) -> str:
-    """Ensure the configured Pinecone index exists with cosine metric and 384 dimensions."""
+    """Ensure the configured Pinecone index exists with cosine metric and matching 768 dimensions."""
     client = get_pinecone_client()
     if client is None:
         raise ApiError(
             503,
             "Pinecone vector database is not configured. Please set PINECONE_API_KEY in backend environment.",
+        )
+
+    expected_dim = int(settings.GEMINI_EMBEDDING_DIM or 768)
+    if int(dimension) != expected_dim:
+        raise ApiError(
+            500,
+            f"Vector dimension mismatch: configured GEMINI_EMBEDDING_DIM is {expected_dim}, got {dimension}.",
         )
 
     if index_name in _verified_indexes:
@@ -133,7 +140,11 @@ def _ensure_index_sync(index_name: str, dimension: int) -> str:
             if existing_dim and int(existing_dim) != int(dimension):
                 raise ApiError(
                     500,
-                    f"Embedding dimension mismatch: Pinecone index '{index_name}' expects {existing_dim} dims, got {dimension}.",
+                    (
+                        f"Embedding dimension mismatch: Pinecone index '{index_name}' expects {existing_dim} dims, "
+                        f"but Gemini Embeddings uses {dimension} dims. Do not insert {dimension}-d vectors into a {existing_dim}-d index; "
+                        "create a new 768-dimensional index and update PINECONE_INDEX_NAME."
+                    ),
                 )
 
         desc = client.describe_index(index_name)
@@ -153,7 +164,7 @@ async def ensure_pinecone_index(
 ) -> bool:
     """Async wrapper to verify or create the Pinecone index without recreating existing indexes."""
     target_index = (index_name or settings.PINECONE_INDEX_NAME or "studynest-ai").strip()
-    target_dim = int(vector_size or settings.EMBEDDING_DIM or 384)
+    target_dim = int(vector_size or settings.GEMINI_EMBEDDING_DIM or 768)
     await asyncio.to_thread(_ensure_index_sync, target_index, target_dim)
     return True
 
@@ -174,11 +185,17 @@ def _upsert_vectors_sync(
     chunks_with_vectors: list[dict[str, Any]],
     index_name: str,
 ) -> bool:
-    """Upsert normalized chunk vectors and metadata into Pinecone in batches of 50."""
+    """Upsert normalized 768-d chunk vectors and metadata into Pinecone in batches of 50."""
     if not chunks_with_vectors:
         return True
 
+    expected_dim = int(settings.GEMINI_EMBEDDING_DIM or 768)
     vector_dim = len(chunks_with_vectors[0]["vector"])
+    if vector_dim != expected_dim:
+        raise ApiError(
+            500,
+            f"Cannot upsert vectors with dimension {vector_dim}; expected {expected_dim} for Gemini Embeddings.",
+        )
     index = _get_index_handle_sync(index_name, vector_dim)
 
     # Group by userId namespace for tenant isolation
@@ -233,6 +250,12 @@ def _query_vectors_sync(
     index_name: str,
 ) -> list[dict[str, Any]]:
     """Query Pinecone with strict userId + optional documentId metadata filtering."""
+    expected_dim = int(settings.GEMINI_EMBEDDING_DIM or 768)
+    if len(query_vector) != expected_dim:
+        raise ApiError(
+            500,
+            f"Query vector dimension mismatch: expected {expected_dim}, got {len(query_vector)}.",
+        )
     index = _get_index_handle_sync(index_name, len(query_vector))
     user_str = str(user_id)
 

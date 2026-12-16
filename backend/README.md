@@ -8,8 +8,8 @@ Modular Monolith backend built with **Python**, **FastAPI**, **Uvicorn**, **Pyda
 - **Database**: MongoDB Atlas (`pymongo.AsyncMongoClient`)
 - **Auth**: HS256 JWT + HTTP-only cookies + `bcrypt`
 - **LLM Text Generation**: Groq API (OpenAI-compatible `https://api.groq.com/openai/v1`) via `AsyncOpenAI`
-- **Embeddings**: Sentence Transformers (`sentence-transformers/all-MiniLM-L6-v2`, 384 dimensions)
-- **Vector Store**: Pinecone (`studynest-ai` serverless cosine index)
+- **Embeddings**: Gemini Embeddings API (`gemini-embedding-001`, 768 dimensions via `google-genai`)
+- **Vector Store**: Pinecone (`studynest-ai` 768-dim serverless cosine index)
 - **PDF Processing**: PyMuPDF (`pymupdf`) + LangChain `RecursiveCharacterTextSplitter`
 - **Real-Time**: Native FastAPI WebSockets (`/ws/rooms`)
 

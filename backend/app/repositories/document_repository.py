@@ -113,6 +113,7 @@ class DocumentRepository:
         total_pages: Optional[int] = None,
         chunk_count: Optional[int] = None,
         error_message: Optional[str] = None,
+        collection_name: Optional[str] = None,
     ) -> Optional[dict[str, Any]]:
         """Update document indexing status and metadata."""
         doc_oid = to_object_id(document_id, "document identifier")
@@ -126,6 +127,8 @@ class DocumentRepository:
             updates["totalPages"] = total_pages
         if chunk_count is not None:
             updates["chunkCount"] = chunk_count
+        if collection_name is not None:
+            updates["collectionName"] = collection_name
 
         return await self._docs_col().find_one_and_update(
             {"_id": doc_oid, "user": user_oid},

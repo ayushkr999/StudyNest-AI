@@ -100,7 +100,7 @@ async def upload_and_schedule_indexing(
 
 
 async def process_and_index_pdf(document_id: str, user_id: str) -> dict[str, Any]:
-    """Extract PDF text with PyMuPDF, chunk via LangChain, embed via Sentence Transformers, and upsert into Pinecone."""
+    """Extract PDF text with PyMuPDF, chunk via LangChain, embed via Gemini Embeddings API, and upsert into Pinecone."""
     doc = await document_repository.find_document_by_id_and_user(document_id, user_id)
     if not doc:
         raise ApiError(404, "Document record not found.")
@@ -126,7 +126,7 @@ async def process_and_index_pdf(document_id: str, user_id: str) -> dict[str, Any
         if not chunks:
             raise ApiError(400, "No readable text chunks could be produced from this PDF.")
 
-        # 3. Generate Sentence Transformers embeddings (all-MiniLM-L6-v2, 384 dims)
+        # 3. Generate Gemini Embeddings (gemini-embedding-001, 768 dims, RETRIEVAL_DOCUMENT)
         vectors = await embed_documents_batched([c["text"] for c in chunks])
         chunks_with_vectors = [
             {**chunk, "vector": vector} for chunk, vector in zip(chunks, vectors)
@@ -153,6 +153,7 @@ async def process_and_index_pdf(document_id: str, user_id: str) -> dict[str, Any
             total_pages=total_pages,
             chunk_count=len(chunks),
             error_message=None,
+            collection_name=index_name,
         )
         return serialize_doc(updated)
     except Exception as exc:
@@ -219,7 +220,7 @@ async def ask_document_question(
     user_id: str,
     payload: AskQuestionRequest,
 ) -> dict[str, Any]:
-    """Retrieve matching chunks via Sentence Transformers + Pinecone and synthesize grounded answer via Groq."""
+    """Retrieve matching chunks via Gemini Embeddings + Pinecone and synthesize grounded answer via Groq."""
     question = payload.question.strip()
     if not question:
         raise ApiError(400, "Question cannot be empty.")
@@ -259,7 +260,7 @@ async def ask_document_question(
         content=question,
     )
 
-    # 1. Embed query with Sentence Transformers & retrieve top chunks from Pinecone
+    # 1. Embed query with Gemini Embeddings (RETRIEVAL_QUERY) & retrieve top chunks from Pinecone
     query_vector = await embed_query(question)
     retrieved_chunks = await search_similar_chunks(
         query_vector=query_vector,

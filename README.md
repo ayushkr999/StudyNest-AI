@@ -39,7 +39,7 @@ An AI-powered collaborative learning, RAG study assistant, and career readiness 
 
 Students often manage notes, PDFs, revision materials, career prep, and study groups across multiple disconnected platforms.
 
-**StudyNest AI** brings everything together into a unified learning workspace built with **React 19 + Vite + Redux Toolkit + Tailwind CSS** and a **Python FastAPI MVC Monolith Backend** powered by **Groq API**, **Sentence Transformers**, and **Pinecone**.
+**StudyNest AI** brings everything together into a unified learning workspace built with **React 19 + Vite + Redux Toolkit + Tailwind CSS** and a **Python FastAPI MVC Monolith Backend** powered by **Groq API**, **Gemini Embeddings API**, and **Pinecone**.
 
 With StudyNest AI, users can:
 
@@ -74,8 +74,8 @@ With StudyNest AI, users can:
 
 - Upload and manage PDF study materials (`PyMuPDF`).
 - Split documents into overlapping chunks with LangChain `RecursiveCharacterTextSplitter`.
-- Generate 384-dimensional embeddings locally using `sentence-transformers/all-MiniLM-L6-v2`.
-- Semantic search over document chunks stored in **Pinecone** (`studynest-ai` index) with user-level and document-level metadata filtering.
+- Generate 768-dimensional embeddings via Google Gemini Embeddings API (`gemini-embedding-001` via `google-genai`, `RETRIEVAL_DOCUMENT` / `RETRIEVAL_QUERY`).
+- Semantic search over document chunks stored in **Pinecone** (`studynest-ai` 768-dim index) with user-level and document-level metadata filtering.
 - Context-aware Groq answers with source page references across single or multiple selected PDFs.
 
 ### 🗂️ Flashcards & Spaced Repetition
@@ -101,7 +101,7 @@ With StudyNest AI, users can:
 
 - Upload a PDF resume (extracted with PyMuPDF) or reuse a saved resume and paste a target job description.
 - Deterministic skill alias normalization (`JS → JavaScript`, `ReactJS → React`, `Node → Node.js`).
-- Deterministic + `all-MiniLM-L6-v2` semantic match scoring with a detailed scoring breakdown.
+- Deterministic + Gemini Embeddings (`gemini-embedding-001`) semantic match scoring with a detailed scoring breakdown.
 - Matched, missing, and partially matched skills detection plus missing keyword suggestions.
 - Non-fabricating Groq improvement coaching and persisted analysis history (`/api/career`).
 
@@ -122,8 +122,8 @@ With StudyNest AI, users can:
 | Database | MongoDB Atlas, PyMongo Async (`AsyncMongoClient`) |
 | Authentication | JWT, bcrypt, HTTP-only cookies |
 | Generative AI | Groq API (`https://api.groq.com/openai/v1`), OpenAI Python SDK (`AsyncOpenAI`), LangChain |
-| RAG & Embeddings | PyMuPDF (`fitz`), LangChain Text Splitter, Sentence Transformers (`all-MiniLM-L6-v2`, 384-d) |
-| Vector Database | Pinecone (`studynest-ai`, cosine similarity) |
+| RAG & Embeddings | PyMuPDF (`fitz`), LangChain Text Splitter, Gemini Embeddings API (`gemini-embedding-001`, 768-d via `google-genai`) |
+| Vector Database | Pinecone (`studynest-ai`, 768-d cosine similarity) |
 | Real-time Communication | Native FastAPI WebSockets |
 | Deployment | Vercel (Frontend), Render (Backend) |
 
@@ -142,7 +142,7 @@ The backend follows a strict **MVC-inspired modular monolith** separating routes
 ┌───────────────────────────▼────────────────────────────┐
 │             StudyNest FastAPI MVC Backend              │
 │  Routes ─▶ Controllers ─▶ Services ─▶ Repositories     │
-│             └─▶ Centralized AI (Groq / MiniLM / Pinecone)
+│             └─▶ Centralized AI (Groq / Gemini Embed / Pinecone)
 └──────▲────────────────────▲────────────────────▲───────┘
        │                    │                    │
 ┌──────▼───────┐     ┌──────▼───────┐     ┌──────▼───────┐
@@ -161,21 +161,21 @@ The backend follows a strict **MVC-inspired modular monolith** separating routes
 flowchart LR
     A[PDF Upload] --> B[PyMuPDF Page Extraction]
     B --> C[LangChain Text Splitter]
-    C --> D[all-MiniLM-L6-v2 Embeddings]
+    C --> D[Gemini Embeddings API 768-d]
     D --> E[(Pinecone Index)]
 ```
 
 1. The user uploads a PDF document.
 2. Text and page numbers are extracted using `PyMuPDF`.
 3. Extracted content is split into overlapping chunks via LangChain `RecursiveCharacterTextSplitter`.
-4. `sentence-transformers/all-MiniLM-L6-v2` generates 384-dimensional embeddings for each chunk.
+4. `gemini-embedding-001` (`RETRIEVAL_DOCUMENT`) generates 768-dimensional embeddings for each chunk.
 5. Vectors and metadata (`user_id`, `document_id`, `filename`, `page_number`, `chunk_index`) are upserted into Pinecone.
 
 ### 2. Retrieval and Answer Generation
 
 ```mermaid
 flowchart TD
-    A[User Question] --> B[all-MiniLM-L6-v2 Query Embedding]
+    A[User Question] --> B[Gemini RETRIEVAL_QUERY Embedding]
     B --> C[Pinecone Similarity Search]
     D[(Pinecone Index)] --> C
     C --> E[Retrieve Filtered Chunks]
@@ -184,7 +184,7 @@ flowchart TD
     G --> H[(MongoDB Chat History)]
 ```
 
-1. The user's question is embedded with `all-MiniLM-L6-v2`.
+1. The user's question is embedded with `gemini-embedding-001` (`RETRIEVAL_QUERY`, 768 dims).
 2. Pinecone performs cosine similarity search with strict `user_id` and selected `document_id` metadata filters.
 3. Relevant chunks are injected into a structured RAG prompt and sent to Groq.
 4. Grounded answers, source page citations, and conversation history are returned and persisted in MongoDB.
@@ -207,7 +207,7 @@ StudyNest-AI/
 │   │   ├── controllers/     # Request orchestration & ApiResponse envelopes
 │   │   ├── services/        # Business logic, RAG, career matching, spaced repetition
 │   │   ├── repositories/    # MongoDB CRUD & aggregation pipelines
-│   │   ├── ai/              # Groq AsyncOpenAI LLM, all-MiniLM-L6-v2 embeddings, Pinecone, prompts/
+│   │   ├── ai/              # Groq AsyncOpenAI LLM, Gemini Embeddings, Pinecone, prompts/
 │   │   ├── websockets/      # Native WebSocket room connection manager
 │   │   ├── middleware/      # Centralized error handler & SlowAPI rate limiting
 │   │   ├── dependencies/    # JWT cookie & Bearer auth dependencies
@@ -288,16 +288,17 @@ JWT_SECRET=your_jwt_secret
 JWT_EXPIRES_IN=7d
 
 GROQ_API_KEY=your_groq_api_key
-GROQ_MODEL=llama-3.3-70b-versatile
+GROQ_MODEL=openai/gpt-oss-120b
 GROQ_BASE_URL=https://api.groq.com/openai/v1
+
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_EMBEDDING_MODEL=gemini-embedding-001
+GEMINI_EMBEDDING_DIM=768
 
 PINECONE_API_KEY=your_pinecone_api_key
 PINECONE_INDEX_NAME=studynest-ai
 PINECONE_CLOUD=aws
 PINECONE_REGION=us-east-1
-
-EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
-EMBEDDING_DIM=384
 
 STORAGE_PROVIDER=local
 STORAGE_DIR=uploads
@@ -358,9 +359,9 @@ VITE_WS_URL=ws://localhost:8000
 ### Backend on Render
 - **Root Directory**: `backend`
 - **Runtime**: `Python 3`
-- **Build Command**: `pip install -r requirements.txt`
+- **Build Command**: `pip install --no-cache-dir -r requirements.txt`
 - **Start Command**: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-- **Required Env Vars**: `ENVIRONMENT=production`, `CLIENT_URL`, `MONGO_URI`, `JWT_SECRET`, `GROQ_API_KEY`, `GROQ_MODEL=llama-3.3-70b-versatile`, `GROQ_BASE_URL=https://api.groq.com/openai/v1`, `EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2`, `EMBEDDING_DIM=384`, `PINECONE_API_KEY`, `PINECONE_INDEX_NAME=studynest-ai`, `PINECONE_CLOUD=aws`, `PINECONE_REGION=us-east-1`
+- **Required Env Vars**: `ENVIRONMENT=production`, `CLIENT_URL`, `MONGO_URI`, `JWT_SECRET`, `GROQ_API_KEY`, `GROQ_MODEL=openai/gpt-oss-120b`, `GROQ_BASE_URL=https://api.groq.com/openai/v1`, `GEMINI_API_KEY`, `GEMINI_EMBEDDING_MODEL=gemini-embedding-001`, `GEMINI_EMBEDDING_DIM=768`, `PINECONE_API_KEY`, `PINECONE_INDEX_NAME=studynest-ai`, `PINECONE_CLOUD=aws`, `PINECONE_REGION=us-east-1`
 
 ### Frontend on Vercel
 - **Root Directory**: `frontend`

@@ -33,15 +33,16 @@ class Settings(BaseSettings):
 
     # Groq API (OpenAI-compatible LLM)
     GROQ_API_KEY: str = ""
-    GROQ_MODEL: str = "llama-3.3-70b-versatile"
+    GROQ_MODEL: str = "openai/gpt-oss-120b"
     GROQ_BASE_URL: str = "https://api.groq.com/openai/v1"
     GROQ_TEMPERATURE: float = 0.4
     GROQ_MAX_TOKENS: int = 2048
     GROQ_TIMEOUT: float = 60.0
 
-    # Sentence Transformers Embeddings (sentence-transformers/all-MiniLM-L6-v2, 384 dimensions)
-    EMBEDDING_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
-    EMBEDDING_DIM: int = 384
+    # Gemini Embeddings API (google-genai SDK, gemini-embedding-001, 768 dimensions)
+    GEMINI_API_KEY: str = ""
+    GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-001"
+    GEMINI_EMBEDDING_DIM: int = 768
 
     # Pinecone Vector Database
     PINECONE_API_KEY: str = ""

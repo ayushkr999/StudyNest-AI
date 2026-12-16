@@ -250,7 +250,8 @@ async def invoke_structured_chain(
             )
         except BadRequestError as mode_exc:
             # Fallback if a specific Groq model rejects response_format=json_object
-            if "response_format" in str(mode_exc).lower():
+            low_mode = str(mode_exc).lower()
+            if "response_format" in low_mode or "validate json" in low_mode or "json_validate_failed" in low_mode:
                 completion = await client.chat.completions.create(
                     model=settings.GROQ_MODEL,
                     messages=messages,

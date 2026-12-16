@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
+from app.ai.embeddings import close_gemini_client
 from app.ai.llm import close_groq_client
 from app.ai.vector_store import close_pinecone_client
 from app.config.database import close_db, connect_db, is_db_connected
@@ -60,15 +61,17 @@ async def lifespan(app: FastAPI):
     else:
         logger.warning("Skipping MongoDB index creation because database is not connected.")
     logger.info(
-        "StudyNest AI FastAPI Backend started (env=%s, client=%s, groq_model=%s, embed_model=%s, pinecone_index=%s)",
+        "StudyNest AI FastAPI Backend started (env=%s, client=%s, groq_model=%s, embed_model=%s, embed_dim=%s, pinecone_index=%s)",
         settings.runtime_env,
         settings.CLIENT_URL,
         settings.GROQ_MODEL,
-        settings.EMBEDDING_MODEL,
+        settings.GEMINI_EMBEDDING_MODEL,
+        settings.GEMINI_EMBEDDING_DIM,
         settings.PINECONE_INDEX_NAME,
     )
     yield
     await close_groq_client()
+    await close_gemini_client()
     await close_pinecone_client()
     await close_db()
 

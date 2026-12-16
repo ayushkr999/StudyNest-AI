@@ -56,7 +56,7 @@ async def ask_question(
     current_user: dict[str, Any],
     payload: AskQuestionRequest,
 ) -> JSONResponse:
-    """Answer question using Sentence Transformers embeddings, Pinecone filtering, and Groq LLM."""
+    """Answer question using Gemini Embeddings, Pinecone filtering, and Groq LLM."""
     result = await rag_service.ask_document_question(current_user["id"], payload)
     return ApiResponse.success(result, "Response retrieved successfully.")
 

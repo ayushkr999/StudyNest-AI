@@ -1,1 +1,1 @@
-"""AI integrations package (Groq LLM, Sentence Transformers Embeddings, Pinecone, Prompts)."""
+"""AI integrations package (Groq LLM, Gemini Embeddings API, Pinecone, Prompts)."""

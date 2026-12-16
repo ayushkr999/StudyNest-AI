@@ -63,7 +63,7 @@ def _lexical_similarity(text_a: str, text_b: str) -> float:
 
 
 async def _compute_semantic_relevance(resume_text: str, job_description: str) -> tuple[float, str]:
-    """Compute semantic similarity using Sentence Transformers, falling back to lexical overlap."""
+    """Compute semantic similarity using Gemini Embeddings, falling back to lexical overlap."""
     if is_embeddings_configured():
         try:
             vectors = await embed_documents_batched(
@@ -71,9 +71,9 @@ async def _compute_semantic_relevance(resume_text: str, job_description: str) ->
             )
             if len(vectors) == 2:
                 sim = _cosine_similarity(vectors[0], vectors[1])
-                return sim, "sentence-transformers"
+                return sim, "gemini-embeddings"
         except Exception as exc:
-            logger.warning("[CareerService] Sentence Transformers similarity fallback: %s", exc)
+            logger.warning("[CareerService] Gemini Embeddings similarity fallback: %s", exc)
 
     return _lexical_similarity(resume_text, job_description), "lexical-fallback"
 
@@ -420,12 +420,12 @@ async def analyze_job_vs_resume(
         if kw not in missing_keywords:
             missing_keywords.append(kw)
 
-    # 3. Semantic Relevance via Sentence Transformers (or lexical fallback)
+    # 3. Semantic Relevance via Gemini Embeddings (or lexical fallback)
     raw_similarity, similarity_method = await _compute_semantic_relevance(
         resume_text, clean_jd
     )
-    if similarity_method == "sentence-transformers":
-        semantic_ratio = max(0.0, min(1.0, (raw_similarity - 0.15) / 0.65))
+    if similarity_method == "gemini-embeddings":
+        semantic_ratio = max(0.0, min(1.0, (raw_similarity - 0.30) / 0.55))
     else:
         semantic_ratio = max(0.0, min(1.0, raw_similarity))
 
