@@ -9,9 +9,11 @@ from fastapi.staticfiles import StaticFiles
 
 from app.ai.embeddings import close_gemini_client
 from app.ai.llm import close_groq_client
-from app.ai.vector_store import close_pinecone_client
+from app.ai.vector_store import close_pinecone_client, initialize_pinecone
 from app.config.database import close_db, connect_db, is_db_connected
-from app.config.settings import settings
+from app.config.settings import load_backend_env, settings
+
+load_backend_env()
 from app.middleware.error_handler import register_exception_handlers
 from app.middleware.rate_limiter import register_rate_limiter
 from app.repositories.career_repository import career_repository
@@ -60,6 +62,7 @@ async def lifespan(app: FastAPI):
         await career_repository.ensure_indexes()
     else:
         logger.warning("Skipping MongoDB index creation because database is not connected.")
+    await initialize_pinecone()
     logger.info(
         "StudyNest AI FastAPI Backend started (env=%s, client=%s, groq_model=%s, embed_model=%s, embed_dim=%s, pinecone_index=%s)",
         settings.runtime_env,

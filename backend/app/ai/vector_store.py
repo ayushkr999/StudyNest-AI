@@ -2,9 +2,11 @@
 
 import asyncio
 import logging
+import os
 import re
 import time
 from typing import Any, Optional
+from dotenv import dotenv_values
 from pinecone import (
     ForbiddenException,
     NotFoundException,
@@ -18,6 +20,7 @@ from pinecone import (
     UnauthorizedException,
 )
 
+from app.config.settings import ENV_FILE, clean_env_value, load_backend_env
 from app.core.config import settings
 from app.utils.exceptions import ApiError
 
@@ -28,15 +31,64 @@ _pinecone_key: Optional[str] = None
 _verified_indexes: dict[str, str] = {}  # index_name -> host
 
 
+def _resolve_pinecone_api_key() -> str:
+    """Resolve PINECONE_API_KEY from OS environment, Settings, or backend/.env."""
+    candidates = [
+        os.environ.get("PINECONE_API_KEY"),
+        getattr(settings, "PINECONE_API_KEY", None),
+    ]
+    for candidate in candidates:
+        cleaned = clean_env_value(candidate) if isinstance(candidate, str) else ""
+        if cleaned:
+            return str(cleaned)
+
+    if ENV_FILE.exists():
+        load_backend_env()
+        file_val = dotenv_values(ENV_FILE).get("PINECONE_API_KEY")
+        cleaned = clean_env_value(file_val) if isinstance(file_val, str) else ""
+        if cleaned:
+            return str(cleaned)
+    return ""
+
+
 def is_pinecone_configured() -> bool:
     """Return True if a non-empty PINECONE_API_KEY is configured."""
-    return bool(settings.PINECONE_API_KEY and settings.PINECONE_API_KEY.strip())
+    return bool(_resolve_pinecone_api_key())
 
 
 def _sanitize_pinecone_error(raw: str) -> str:
     """Redact potential Pinecone API keys from error messages."""
     sanitized = re.sub(r"pcsk_[A-Za-z0-9_-]+", "[REDACTED_KEY]", raw or "")
     return sanitized
+
+
+def classify_pinecone_error(exc: Exception) -> str:
+    """Classify a Pinecone exception into invalid_api_key, network_error, or index_config_error."""
+    msg = _sanitize_pinecone_error(str(exc))
+    low = msg.lower()
+
+    if (
+        isinstance(exc, (UnauthorizedException, ForbiddenException))
+        or "unauthorized" in low
+        or "invalid api key" in low
+        or "api key" in low and ("invalid" in low or "missing" in low or "401" in low or "403" in low)
+        or "401" in low
+        or "403" in low
+    ):
+        return "invalid_api_key"
+
+    if (
+        isinstance(exc, (PineconeConnectionError, PineconeTimeoutError, ConnectionError, TimeoutError, OSError))
+        or any(tok in low for tok in ("timeout", "timed out", "connection", "connect", "dns", "name resolution", "ssl", "network"))
+    ):
+        return "network_error"
+
+    if isinstance(exc, NotFoundException) or any(
+        tok in low for tok in ("dimension", "not found", "404", "cloud", "region", "spec", "index")
+    ):
+        return "index_config_error"
+
+    return "service_error"
 
 
 def map_pinecone_exception(exc: Exception) -> ApiError:
@@ -46,21 +98,25 @@ def map_pinecone_exception(exc: Exception) -> ApiError:
 
     msg = _sanitize_pinecone_error(str(exc))
     low = msg.lower()
+    kind = classify_pinecone_error(exc)
 
-    if isinstance(exc, (UnauthorizedException, ForbiddenException)) or "unauthorized" in low or "invalid api key" in low:
+    if kind == "invalid_api_key":
         return ApiError(503, "Pinecone authentication failed. Please verify PINECONE_API_KEY.")
 
     if isinstance(exc, RateLimitException) or "429" in low or "rate limit" in low:
         return ApiError(429, "Pinecone rate limit reached. Please try again shortly.")
 
-    if isinstance(exc, PineconeTimeoutError) or "timeout" in low:
+    if isinstance(exc, (PineconeTimeoutError, TimeoutError)) or "timeout" in low or "timed out" in low:
         return ApiError(504, "Pinecone vector database request timed out. Please retry.")
 
-    if isinstance(exc, PineconeConnectionError) or "connection" in low:
-        return ApiError(503, "Unable to connect to Pinecone vector database. Please verify connectivity.")
+    if kind == "network_error":
+        return ApiError(503, f"Unable to connect to Pinecone vector database (network error): {msg}")
 
     if isinstance(exc, NotFoundException):
         return ApiError(404, f"Pinecone index '{settings.PINECONE_INDEX_NAME}' was not found.")
+
+    if kind == "index_config_error":
+        return ApiError(500, f"Pinecone index configuration error: {msg}")
 
     if isinstance(exc, (PineconeApiException, PineconeException)):
         return ApiError(503, f"Pinecone vector database error: {msg}")
@@ -71,16 +127,101 @@ def map_pinecone_exception(exc: Exception) -> ApiError:
 def get_pinecone_client() -> Optional[Pinecone]:
     """Return cached Pinecone client or None when PINECONE_API_KEY is unset."""
     global _pinecone_client, _pinecone_key
-    if not is_pinecone_configured():
+    api_key = _resolve_pinecone_api_key()
+    if not api_key:
         logger.warning("[Pinecone] PINECONE_API_KEY is not configured.")
         return None
 
-    api_key = settings.PINECONE_API_KEY.strip()
     if _pinecone_client is None or _pinecone_key != api_key:
         _pinecone_client = Pinecone(api_key=api_key)
         _pinecone_key = api_key
         _verified_indexes.clear()
     return _pinecone_client
+
+
+def check_pinecone_connection_sync() -> dict[str, Any]:
+    """Validate PINECONE_API_KEY, client initialization, and target index metadata."""
+    if not is_pinecone_configured():
+        return {
+            "configured": False,
+            "connected": False,
+            "status": "missing_api_key",
+            "index": settings.PINECONE_INDEX_NAME,
+            "detail": "PINECONE_API_KEY is missing or empty.",
+        }
+
+    try:
+        client = get_pinecone_client()
+        if client is None:
+            return {
+                "configured": False,
+                "connected": False,
+                "status": "missing_api_key",
+                "index": settings.PINECONE_INDEX_NAME,
+                "detail": "PINECONE_API_KEY is missing or empty.",
+            }
+        indexes = client.list_indexes()
+        index_names = [getattr(i, "name", None) or (i.get("name") if isinstance(i, dict) else str(i)) for i in indexes]
+        target_index = (settings.PINECONE_INDEX_NAME or "studynest-ai").strip()
+        expected_dim = int(settings.GEMINI_EMBEDDING_DIM or 768)
+
+        if target_index in index_names:
+            desc = client.describe_index(target_index)
+            existing_dim = getattr(desc, "dimension", None)
+            if existing_dim and int(existing_dim) != expected_dim:
+                return {
+                    "configured": True,
+                    "connected": True,
+                    "status": "index_config_error",
+                    "index": target_index,
+                    "dimension": int(existing_dim),
+                    "expectedDimension": expected_dim,
+                    "detail": f"Index '{target_index}' has {existing_dim} dims; expected {expected_dim}.",
+                }
+            return {
+                "configured": True,
+                "connected": True,
+                "status": "ready",
+                "index": target_index,
+                "dimension": int(existing_dim or expected_dim),
+                "detail": "Pinecone client authenticated and target index verified.",
+            }
+
+        return {
+            "configured": True,
+            "connected": True,
+            "status": "ready_index_pending_creation",
+            "index": target_index,
+            "expectedDimension": expected_dim,
+            "detail": f"Pinecone client authenticated. Index '{target_index}' will be created on first upload.",
+        }
+    except Exception as exc:
+        kind = classify_pinecone_error(exc)
+        return {
+            "configured": True,
+            "connected": False,
+            "status": kind,
+            "index": settings.PINECONE_INDEX_NAME,
+            "detail": _sanitize_pinecone_error(str(exc)),
+        }
+
+
+async def initialize_pinecone() -> dict[str, Any]:
+    """Initialize and check Pinecone client connectivity during FastAPI startup."""
+    status_info = await asyncio.to_thread(check_pinecone_connection_sync)
+    if status_info.get("connected"):
+        logger.info(
+            "[Pinecone] Initialized (%s, index=%s)",
+            status_info["status"],
+            status_info["index"],
+        )
+    else:
+        logger.warning(
+            "[Pinecone] Startup status=%s (%s)",
+            status_info.get("status"),
+            status_info.get("detail"),
+        )
+    return status_info
 
 
 async def close_pinecone_client() -> None:

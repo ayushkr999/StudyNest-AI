@@ -3,6 +3,7 @@
 from datetime import datetime, timezone
 from fastapi import APIRouter
 
+from app.ai.vector_store import is_pinecone_configured
 from app.config.database import is_db_connected
 from app.config.settings import settings
 
@@ -18,4 +19,5 @@ async def health_check() -> dict:
         "service": "StudyNest AI FastAPI Backend (MVC)",
         "environment": settings.runtime_env,
         "database": "connected" if is_db_connected() else "disconnected",
+        "pinecone_configured": is_pinecone_configured(),
     }

@@ -1,11 +1,48 @@
 """Application settings loaded from environment variables."""
 
+import os
 from functools import lru_cache
 from pathlib import Path
+from dotenv import dotenv_values, load_dotenv
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
 ENV_FILE = BACKEND_ROOT / ".env"
+
+
+def load_backend_env() -> None:
+    """Load `backend/.env` early without overriding non-empty OS env vars (e.g. Render)."""
+    if not ENV_FILE.exists():
+        return
+    # Standard load_dotenv(override=False) skips keys that exist as "" in os.environ.
+    # Fill missing or blank os.environ entries from backend/.env cleanly.
+    file_values = dotenv_values(ENV_FILE)
+    for key, val in file_values.items():
+        if val is None:
+            continue
+        cleaned = str(val).strip()
+        if not cleaned:
+            continue
+        if len(cleaned) >= 2 and cleaned[0] in "\"'" and cleaned[-1] == cleaned[0]:
+            cleaned = cleaned[1:-1].strip()
+        current = os.environ.get(key)
+        if current is None or not current.strip():
+            os.environ[key] = cleaned
+    load_dotenv(dotenv_path=ENV_FILE, override=False)
+
+
+load_backend_env()
+
+
+def clean_env_value(value: object) -> object:
+    """Trim whitespace and accidental wrapping quotes on environment values."""
+    if not isinstance(value, str):
+        return value
+    cleaned = value.strip()
+    if len(cleaned) >= 2 and cleaned[0] in "\"'" and cleaned[-1] == cleaned[0]:
+        cleaned = cleaned[1:-1].strip()
+    return cleaned
 
 
 class Settings(BaseSettings):
@@ -53,6 +90,31 @@ class Settings(BaseSettings):
     # Storage
     STORAGE_PROVIDER: str = "local"
     STORAGE_DIR: str = "uploads"
+
+    @field_validator(
+        "ENVIRONMENT",
+        "NODE_ENV",
+        "CLIENT_URL",
+        "MONGO_URI",
+        "MONGO_DB_NAME",
+        "JWT_SECRET",
+        "JWT_EXPIRES_IN",
+        "GROQ_API_KEY",
+        "GROQ_MODEL",
+        "GROQ_BASE_URL",
+        "GEMINI_API_KEY",
+        "GEMINI_EMBEDDING_MODEL",
+        "PINECONE_API_KEY",
+        "PINECONE_INDEX_NAME",
+        "PINECONE_CLOUD",
+        "PINECONE_REGION",
+        "STORAGE_PROVIDER",
+        "STORAGE_DIR",
+        mode="before",
+    )
+    @classmethod
+    def _strip_quotes_and_whitespace(cls, v: object) -> object:
+        return clean_env_value(v)
 
     @property
     def runtime_env(self) -> str:
@@ -107,8 +169,17 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    """Return cached Settings instance."""
+    """Return cached Settings instance after ensuring backend/.env is loaded."""
+    load_backend_env()
     return Settings()
+
+
+def reload_settings() -> Settings:
+    """Clear settings cache and reload environment variables."""
+    global settings
+    get_settings.cache_clear()
+    settings = get_settings()
+    return settings
 
 
 settings = get_settings()
