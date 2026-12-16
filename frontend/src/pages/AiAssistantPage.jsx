@@ -190,7 +190,7 @@ export const AiAssistantPage = () => {
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
           <Sparkles className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
-          <span>Gemini AI Study Assistant</span>
+          <span>StudyNest AI Study Assistant</span>
         </h1>
         <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
           Synthesize complex topics, generate exam-style questions, and chat with an interactive academic tutor.
@@ -452,7 +452,7 @@ export const AiAssistantPage = () => {
               Synthesize Entire Folder
             </h3>
             <p className="text-xs text-neutral-500 mb-4">
-              Gemini will read all notes inside the chosen folder and generate a unified curriculum summary.
+              StudyNest AI will read all notes inside the chosen folder and generate a unified curriculum summary.
             </p>
 
             <form onSubmit={handleSummarizeFolder} className="space-y-4">

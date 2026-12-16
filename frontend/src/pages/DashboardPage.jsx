@@ -43,7 +43,7 @@ export const DashboardPage = () => {
             Elevate your study flow, {user?.name?.split(' ')[0] || 'Scholar'}.
           </h1>
           <p className="mt-2 text-sm text-emerald-100/90 leading-relaxed">
-            Your notes, RAG-indexed textbooks, flashcard decks, and live peer study rooms are all synchronized with Gemini AI.
+            Your notes, RAG-indexed textbooks, flashcard decks, and live peer study rooms are all synchronized with StudyNest AI.
           </p>
 
           {/* Quick Action Buttons */}

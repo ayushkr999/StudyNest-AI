@@ -1,11 +1,10 @@
-
 <div align="center">
 
 # 🪺 StudyNest AI
 
 ### Learn Smarter. Remember Longer.
 
-An AI-powered collaborative learning platform with smart notes, PDF question answering (RAG), flashcards, quizzes, and real-time study rooms.
+An AI-powered collaborative learning, RAG study assistant, and career readiness platform with smart notes, PDF question answering (RAG), flashcards, quizzes, real-time study rooms, and Job Description vs Resume analysis.
 
 [![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen?style=for-the-badge)](https://studynest-3zx8s6boc-devayush761-7213s-projects.vercel.app/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](./LICENSE)
@@ -17,14 +16,14 @@ An AI-powered collaborative learning platform with smart notes, PDF question ans
 ![Redux Toolkit](https://img.shields.io/badge/Redux_Toolkit-764ABC?logo=redux&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
 
-![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
-![Express](https://img.shields.io/badge/Express.js-000000?logo=express&logoColor=white)
+![Python](https://img.shields.io/badge/Python_3-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)
-![Socket.IO](https://img.shields.io/badge/Socket.IO-010101?logo=socketdotio&logoColor=white)
+![WebSockets](https://img.shields.io/badge/WebSockets-010101?logo=socketdotio&logoColor=white)
 
-![Google Gemini](https://img.shields.io/badge/Google_Gemini-4285F4?logo=googlegemini&logoColor=white)
+![Groq](https://img.shields.io/badge/Groq_API-F55036?logo=openai&logoColor=white)
 ![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?logo=langchain&logoColor=white)
-![Qdrant](https://img.shields.io/badge/Qdrant-DC244C?logo=qdrant&logoColor=white)
+![Pinecone](https://img.shields.io/badge/Pinecone-000000?logo=pinecone&logoColor=white)
 
 ![JWT](https://img.shields.io/badge/JWT-000000?logo=jsonwebtokens&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white)
@@ -38,72 +37,79 @@ An AI-powered collaborative learning platform with smart notes, PDF question ans
 
 ## 🔎 Overview
 
-Students often manage notes, PDFs, revision materials, and study groups across multiple disconnected platforms.
+Students often manage notes, PDFs, revision materials, career prep, and study groups across multiple disconnected platforms.
 
-**StudyNest AI** brings everything together into a unified learning workspace powered by Generative AI.
+**StudyNest AI** brings everything together into a unified learning workspace built with **React 19 + Vite + Redux Toolkit + Tailwind CSS** and a **Python FastAPI MVC Monolith Backend** powered by **Groq API**, **Sentence Transformers**, and **Pinecone**.
 
 With StudyNest AI, users can:
 
-- Create and organize notes with folders.
-- Generate summaries, flashcards, and quizzes using AI.
-- Upload PDFs and ask questions based on their content using Retrieval-Augmented Generation (RAG).
-- Get context-aware answers with source page references.
-- Collaborate with other students through real-time study rooms.
-- Track learning progress through an interactive dashboard.
+- Create and organize Markdown notes with folders.
+- Generate summaries, Feynman explanations, flashcards, and quizzes using Groq LLM.
+- Upload PDFs and ask questions based on their content using Retrieval-Augmented Generation (RAG) with Pinecone.
+- Get context-aware answers with source page references across one or multiple PDFs.
+- Collaborate with other students through real-time WebSocket study rooms with an integrated AI tutor.
+- Analyze resumes against job descriptions using the AI Career Assistant.
+- Track learning progress through an interactive analytics dashboard.
 
-> **Note:** The backend is hosted on a free-tier service. The first request after inactivity may take 30–60 seconds while the server wakes up.
+> **Note:** The backend is hosted on a free-tier Render service. The first request after inactivity may take 30–60 seconds while the server wakes up.
 
 ---
 
 ## ✨ Key Features
 
-### 📝 Smart Notes
+### 📝 Smart Notes & Folders
 
 - Create, edit, search, pin, and archive notes.
-- Organize notes into folders.
-- Markdown editor with live preview and autosave.
+- Organize notes into folders with full ownership authorization.
+- Markdown editor with live preview and 700ms debounced autosave.
 
-### 🤖 AI Study Assistant
+### 🤖 AI Study Assistant (Groq + LangChain)
 
-- Generate summaries of notes and folders.
+- Generate summaries of individual notes and folders.
 - Explain complex concepts using the Feynman technique.
-- Generate exam-oriented questions and revision notes.
+- Generate exam-oriented questions and last-minute revision notes.
 - Interactive conversational study sessions.
 
 ### 📚 PDF Chat (Retrieval-Augmented Generation)
 
-- Upload and manage PDF study materials.
-- Semantic search over document chunks using Gemini embeddings and Qdrant.
-- Context-aware answers with source page references.
-- Question answering across multiple selected documents.
-- Per-user and per-document retrieval filtering.
+- Upload and manage PDF study materials (`PyMuPDF`).
+- Split documents into overlapping chunks with LangChain `RecursiveCharacterTextSplitter`.
+- Generate 384-dimensional embeddings locally using `sentence-transformers/all-MiniLM-L6-v2`.
+- Semantic search over document chunks stored in **Pinecone** (`studynest-ai` index) with user-level and document-level metadata filtering.
+- Context-aware Groq answers with source page references across single or multiple selected PDFs.
 
-### 🗂️ Flashcards
+### 🗂️ Flashcards & Spaced Repetition
 
-- Create flashcard decks manually or generate them using AI.
-- Interactive flip-card experience.
-- Track mastered and pending cards.
+- Create flashcard decks manually or generate them using Groq AI.
+- Interactive 3D flip-card experience.
+- Track mastered and pending cards with spaced-repetition scheduling.
 
 ### 🎯 AI Quiz Generator
 
-- Generate topic-based multiple-choice quizzes.
-- Choose Easy, Medium, or Hard difficulty.
-- Timed attempts with automatic evaluation.
-- Detailed answer explanations.
-- Performance tracking and weak-topic identification.
+- Generate topic-based multiple-choice quizzes via Groq (`Easy`, `Medium`, `Hard`).
+- Timed attempts with automatic server-side evaluation (answers hidden prior to submission).
+- Detailed answer explanations, performance tracking, and weak-topic identification.
 
-### 👥 Collaborative Study Rooms
+### 👥 Collaborative Study Rooms (Native WebSockets)
 
-- Create study rooms with unique join codes.
-- Real-time messaging using Socket.IO.
-- Live member presence.
-- Integrated AI tutor using `@ai` or `/ai` commands.
+- Create study rooms with unique 6-character join codes.
+- Real-time messaging using native FastAPI WebSockets (`/ws/rooms`) with authenticated connections.
+- Live member presence and persisted MongoDB chat history.
+- Integrated AI tutor powered by Groq using `@ai` or `/ai` commands.
+
+### 💼 AI Career Assistant (JD vs Resume Analysis)
+
+- Upload a PDF resume (extracted with PyMuPDF) or reuse a saved resume and paste a target job description.
+- Deterministic skill alias normalization (`JS → JavaScript`, `ReactJS → React`, `Node → Node.js`).
+- Deterministic + `all-MiniLM-L6-v2` semantic match scoring with a detailed scoring breakdown.
+- Matched, missing, and partially matched skills detection plus missing keyword suggestions.
+- Non-fabricating Groq improvement coaching and persisted analysis history (`/api/career`).
 
 ### 📊 Learning Dashboard
 
-- Overview of notes, folders, PDFs, flashcards, and quizzes.
+- MongoDB aggregation overview of notes, folders, PDFs, flashcards, and quizzes.
 - Flashcard mastery and quiz performance statistics.
-- Quick access to recently used learning materials.
+- Quick access to recently accessed learning materials.
 
 ---
 
@@ -112,89 +118,76 @@ With StudyNest AI, users can:
 | Layer | Technologies |
 |---|---|
 | Frontend | React 19, Vite, Redux Toolkit, React Router, Tailwind CSS, Axios |
-| Backend | Node.js, Express.js, REST APIs |
-| Database | MongoDB Atlas, Mongoose |
-| Authentication | JWT, bcryptjs, HTTP-only cookies |
-| Generative AI | Google Gemini API, LangChain.js |
-| RAG | pdf-parse, LangChain Text Splitter, Gemini Embeddings |
-| Vector Database | Qdrant Cloud |
-| Real-time Communication | Socket.IO |
-| Deployment | Vercel, Render |
+| Backend | Python 3, FastAPI, Pydantic v2, Uvicorn, Async REST APIs |
+| Database | MongoDB Atlas, PyMongo Async (`AsyncMongoClient`) |
+| Authentication | JWT, bcrypt, HTTP-only cookies |
+| Generative AI | Groq API (`https://api.groq.com/openai/v1`), OpenAI Python SDK (`AsyncOpenAI`), LangChain |
+| RAG & Embeddings | PyMuPDF (`fitz`), LangChain Text Splitter, Sentence Transformers (`all-MiniLM-L6-v2`, 384-d) |
+| Vector Database | Pinecone (`studynest-ai`, cosine similarity) |
+| Real-time Communication | Native FastAPI WebSockets |
+| Deployment | Vercel (Frontend), Render (Backend) |
 
 ---
 
-## 🏗️ System Architecture
+## 🏗️ Architecture Overview
 
-The backend follows a modular architecture where each feature is organized into its own module containing routes, controllers, and services.
+The backend follows a strict **MVC-inspired modular monolith** separating routes, controllers, services, repositories, schemas, and centralized AI components.
 
-```mermaid
-flowchart TD
-    A[React Frontend] -->|REST API / Socket.IO| B[Express.js Backend]
-
-    B --> C[Authentication]
-    B --> D[Notes and Folders]
-    B --> E[AI Assistant]
-    B --> F[RAG Pipeline]
-    B --> G[Flashcards and Quizzes]
-    B --> H[Study Rooms]
-    B --> I[Dashboard]
-
-    C --> J[(MongoDB Atlas)]
-    D --> J
-    G --> J
-    H --> J
-    I --> J
-
-    E --> K[Gemini API]
-    F --> L[(Qdrant Cloud)]
-    F --> K
-    G --> K
+```text
+┌────────────────────────────────────────────────────────┐
+│                   React 19 Frontend                    │
+│    Redux Toolkit • Tailwind CSS • Native WebSocket     │
+└───────────────────────────▲────────────────────────────┘
+                            │ HTTPS / WSS
+┌───────────────────────────▼────────────────────────────┐
+│             StudyNest FastAPI MVC Backend              │
+│  Routes ─▶ Controllers ─▶ Services ─▶ Repositories     │
+│             └─▶ Centralized AI (Groq / MiniLM / Pinecone)
+└──────▲────────────────────▲────────────────────▲───────┘
+       │                    │                    │
+┌──────▼───────┐     ┌──────▼───────┐     ┌──────▼───────┐
+│MongoDB Atlas │     │   Pinecone   │     │   Groq API   │
+│App Database  │     │ Vector Index │     │LLM Inference │
+└──────────────┘     └──────────────┘     └──────────────┘
 ```
 
 ---
 
 ## 🧠 How the RAG Pipeline Works
 
-StudyNest AI implements Retrieval-Augmented Generation (RAG) to allow users to ask questions about their uploaded PDF documents.
-
 ### 1. Document Ingestion
 
 ```mermaid
 flowchart LR
-    A[PDF Upload] --> B[Extract Text and Pages]
-    B --> C[Chunk Text]
-    C --> D[Generate Embeddings]
-    D --> E[(Qdrant Cloud)]
+    A[PDF Upload] --> B[PyMuPDF Page Extraction]
+    B --> C[LangChain Text Splitter]
+    C --> D[all-MiniLM-L6-v2 Embeddings]
+    D --> E[(Pinecone Index)]
 ```
 
-**Process:**
-
 1. The user uploads a PDF document.
-2. Text and page information are extracted using `pdf-parse`.
-3. Extracted content is divided into overlapping chunks using LangChain's text splitter.
-4. Gemini generates vector embeddings for each chunk.
-5. Embeddings and metadata (user ID, document ID, page number) are stored in Qdrant Cloud.
+2. Text and page numbers are extracted using `PyMuPDF`.
+3. Extracted content is split into overlapping chunks via LangChain `RecursiveCharacterTextSplitter`.
+4. `sentence-transformers/all-MiniLM-L6-v2` generates 384-dimensional embeddings for each chunk.
+5. Vectors and metadata (`user_id`, `document_id`, `filename`, `page_number`, `chunk_index`) are upserted into Pinecone.
 
 ### 2. Retrieval and Answer Generation
 
 ```mermaid
 flowchart TD
-    A[User Question] --> B[Generate Query Embedding]
-    B --> C[Similarity Search]
-    D[(Qdrant Cloud)] --> C
-    C --> E[Retrieve Relevant Chunks]
-    E --> F[Gemini LLM]
-    F --> G[Grounded Answer + Sources]
+    A[User Question] --> B[all-MiniLM-L6-v2 Query Embedding]
+    B --> C[Pinecone Similarity Search]
+    D[(Pinecone Index)] --> C
+    C --> E[Retrieve Filtered Chunks]
+    E --> F[Groq LLM via AsyncOpenAI]
+    F --> G[Grounded Answer + Page Sources]
     G --> H[(MongoDB Chat History)]
 ```
 
-**Process:**
-
-1. The user's question is converted into a vector embedding.
-2. Qdrant performs similarity search with user and document metadata filters.
-3. The most relevant chunks are retrieved and passed to Gemini as context.
-4. Gemini generates an answer grounded in the retrieved document content.
-5. Answers, sources, and conversation history are stored in MongoDB.
+1. The user's question is embedded with `all-MiniLM-L6-v2`.
+2. Pinecone performs cosine similarity search with strict `user_id` and selected `document_id` metadata filters.
+3. Relevant chunks are injected into a structured RAG prompt and sent to Groq.
+4. Grounded answers, source page citations, and conversation history are returned and persisted in MongoDB.
 
 ---
 
@@ -204,36 +197,38 @@ flowchart TD
 StudyNest-AI/
 │
 ├── backend/
-│   └── src/
-│       ├── config/          # Database, Gemini, Qdrant configuration
-│       ├── middleware/      # Authentication, validation, rate limiting
-│       ├── models/          # Mongoose schemas
-│       ├── modules/
-│       │   ├── auth/
-│       │   ├── folders/
-│       │   ├── notes/
-│       │   ├── ai/
-│       │   ├── rag/
-│       │   ├── flashcards/
-│       │   ├── quizzes/
-│       │   ├── studyRooms/
-│       │   └── dashboard/
-│       ├── sockets/         # Socket.IO handlers
-│       ├── utils/
-│       ├── app.js
-│       └── server.js
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── core/            # config.py re-exporting settings
+│   │   ├── config/          # settings.py, database.py (PyMongo Async)
+│   │   ├── models/          # MongoDB collection builders
+│   │   ├── schemas/         # Pydantic v2 request/response schemas
+│   │   ├── routes/          # FastAPI APIRouter endpoints + WebSocket routes
+│   │   ├── controllers/     # Request orchestration & ApiResponse envelopes
+│   │   ├── services/        # Business logic, RAG, career matching, spaced repetition
+│   │   ├── repositories/    # MongoDB CRUD & aggregation pipelines
+│   │   ├── ai/              # Groq AsyncOpenAI LLM, all-MiniLM-L6-v2 embeddings, Pinecone, prompts/
+│   │   ├── websockets/      # Native WebSocket room connection manager
+│   │   ├── middleware/      # Centralized error handler & SlowAPI rate limiting
+│   │   ├── dependencies/    # JWT cookie & Bearer auth dependencies
+│   │   └── utils/           # ApiResponse, exceptions, ObjectId, PyMuPDF helpers
+│   ├── requirements.txt
+│   ├── .env.example
+│   └── README.md
 │
 ├── frontend/
-│   └── src/
-│       ├── app/             # Redux store
-│       ├── components/
-│       ├── features/        # Redux slices
-│       ├── pages/
-│       ├── services/        # API clients
-│       ├── App.jsx
-│       └── main.jsx
+│   ├── src/
+│   │   ├── app/             # Redux store
+│   │   ├── components/      # Shared UI & layout components
+│   │   ├── features/        # Redux Toolkit slices (incl. careerSlice)
+│   │   ├── pages/           # React pages (incl. CareerAssistantPage)
+│   │   └── services/        # api.js (Axios), socket.js (Native WebSocket)
+│   ├── package.json
+│   ├── vite.config.js
+│   └── .env.example
 │
-└── README.md
+├── README.md
+└── .gitignore
 ```
 
 ---
@@ -242,92 +237,80 @@ StudyNest-AI/
 
 ### Prerequisites
 
-- Node.js 20+
-- npm 10+
+- Python 3.11+
+- Node.js 20+ & npm 10+
 - MongoDB Atlas account
-- Google Gemini API key
-- Qdrant Cloud account and API key
+- Groq API key
+- Pinecone account & API key
 
-### Installation
-
-**1. Clone the repository**
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/ayushkr999/StudyNest-AI.git
 cd StudyNest-AI
 ```
 
-**2. Install backend dependencies**
+### 2. Backend Setup (FastAPI)
 
 ```bash
 cd backend
-npm install
+python -m venv .venv
+.venv\Scripts\activate        # Windows (or: source .venv/bin/activate)
+pip install -r requirements.txt
+cp .env.example .env
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-**3. Install frontend dependencies**
-
-```bash
-cd ../frontend
-npm install
-```
-
-### Run Locally
-
-Configure the environment variables before starting the application.
-
-**Terminal 1 – Backend**
-
-```bash
-cd backend
-npm run dev
-```
-
-**Terminal 2 – Frontend**
+### 3. Frontend Setup (React + Vite)
 
 ```bash
 cd frontend
+npm install
+cp .env.example .env
 npm run dev
 ```
 
-Open your browser and visit:
-
-```text
-http://localhost:5173
-```
+Open your browser and visit `http://localhost:5173`.
 
 ---
 
 ## 🔐 Environment Variables
 
-Create a `.env` file inside the backend directory.
-
-**backend/.env**
+**backend/.env** (see [backend/.env.example](./backend/.env.example))
 
 ```env
-PORT=5000
-NODE_ENV=development
+PORT=8000
+ENVIRONMENT=development
 CLIENT_URL=http://localhost:5173
 
 MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret
+JWT_EXPIRES_IN=7d
 
-GEMINI_API_KEY=your_gemini_api_key
+GROQ_API_KEY=your_groq_api_key
+GROQ_MODEL=llama-3.3-70b-versatile
+GROQ_BASE_URL=https://api.groq.com/openai/v1
 
-QDRANT_URL=your_qdrant_url
-QDRANT_API_KEY=your_qdrant_api_key
-QDRANT_COLLECTION=your_qdrant_collection
+PINECONE_API_KEY=your_pinecone_api_key
+PINECONE_INDEX_NAME=studynest-ai
+PINECONE_CLOUD=aws
+PINECONE_REGION=us-east-1
+
+EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
+EMBEDDING_DIM=384
+
+STORAGE_PROVIDER=local
+STORAGE_DIR=uploads
 ```
 
-Create another `.env` file inside the frontend directory.
-
-**frontend/.env**
+**frontend/.env** (see [frontend/.env.example](./frontend/.env.example))
 
 ```env
-VITE_API_URL=http://localhost:5000/api
-VITE_SOCKET_URL=http://localhost:5000
+VITE_API_URL=http://localhost:8000/api
+VITE_WS_URL=ws://localhost:8000
 ```
 
-> ⚠️ Never commit `.env` files or API secrets to version control. Make sure `.env` is included in your `.gitignore`.
+> ⚠️ Never commit `.env` files or API secrets to version control. Ensure `.env` remains in `.gitignore`.
 
 ---
 
@@ -335,54 +318,60 @@ VITE_SOCKET_URL=http://localhost:5000
 
 | Route Prefix | Description |
 |---|---|
+| `/api/health` | Service & MongoDB health check |
 | `/api/auth` | Registration, login, logout, session handling |
+| `/api/users` | Authenticated user profile management |
 | `/api/folders` | Folder management |
 | `/api/notes` | Notes CRUD, pin, archive, search |
-| `/api/ai` | Summaries, explanations, AI study assistance |
-| `/api/rag` | PDF upload and document question answering |
-| `/api/flashcards` | Flashcard deck management and AI generation |
-| `/api/quizzes` | Quiz generation, attempts, and results |
-| `/api/study-rooms` | Study room creation, joining, and management |
+| `/api/ai` | Summaries, Feynman explanations, exam questions, AI study chat |
+| `/api/rag` | PDF upload, chunking, Pinecone indexing, and RAG Q&A |
+| `/api/flashcards` | Flashcard deck management, spaced repetition, and Groq generation |
+| `/api/quizzes` | Quiz generation, timed attempts, evaluation, and analytics |
+| `/api/rooms` & `/api/study-rooms` | Study room management + `/ws/rooms` WebSockets |
+| `/api/career` | AI Career Assistant (JD vs Resume analysis & history) |
 | `/api/dashboard` | Learning statistics and progress |
 
 ---
 
 ## 🛡️ Security
 
-- JWT authentication using HTTP-only cookies.
-- Password hashing with bcryptjs.
-- Protected routes through authentication middleware.
-- Input validation and centralized error handling.
-- API rate limiting.
-- PDF upload validation.
-- User-scoped vector retrieval to restrict access to individual users' documents.
+- JWT authentication using HTTP-only cookies and Bearer fallback.
+- Password hashing with bcrypt.
+- Protected routes through FastAPI dependency injection (`dependencies/auth.py`).
+- Pydantic v2 request validation and centralized exception handling.
+- SlowAPI rate limiting.
+- PDF upload validation and per-user data isolation.
+- User-scoped Pinecone metadata filtering (`user_id`, `document_id`) to isolate uploaded PDFs.
 
 ---
 
-## 🚀 Deployment
+## 🚀 Deployment (Vercel + Render)
 
 | Component | Platform |
 |---|---|
 | Frontend | [Vercel](https://vercel.com/) |
 | Backend | [Render](https://render.com/) |
 | Database | [MongoDB Atlas](https://www.mongodb.com/atlas) |
-| Vector Database | [Qdrant Cloud](https://cloud.qdrant.io/) |
-| AI Services | [Google Gemini API](https://aistudio.google.com/) |
+| Vector Database | [Pinecone](https://www.pinecone.io/) |
+| AI Inference | [Groq](https://groq.com/) |
+
+### Backend on Render
+- **Root Directory**: `backend`
+- **Runtime**: `Python 3`
+- **Build Command**: `pip install -r requirements.txt`
+- **Start Command**: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- **Required Env Vars**: `ENVIRONMENT=production`, `CLIENT_URL`, `MONGO_URI`, `JWT_SECRET`, `GROQ_API_KEY`, `GROQ_MODEL=llama-3.3-70b-versatile`, `GROQ_BASE_URL=https://api.groq.com/openai/v1`, `EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2`, `EMBEDDING_DIM=384`, `PINECONE_API_KEY`, `PINECONE_INDEX_NAME=studynest-ai`, `PINECONE_CLOUD=aws`, `PINECONE_REGION=us-east-1`
+
+### Frontend on Vercel
+- **Root Directory**: `frontend`
+- **Framework Preset**: `Vite`
+- **Build Command**: `npm run build`
+- **Output Directory**: `dist`
+- **Required Env Vars**: `VITE_API_URL=https://<your-render-service>.onrender.com/api`, `VITE_WS_URL=wss://<your-render-service>.onrender.com`
 
 ### Live Application
 
 [🚀 Open StudyNest AI](https://studynest-3zx8s6boc-devayush761-7213s-projects.vercel.app/)
-
----
-
-## 🗺️ Roadmap
-
-- [ ] Streaming AI responses.
-- [ ] OCR support for scanned PDFs.
-- [ ] Cloud storage for uploaded documents.
-- [ ] Automated unit and integration tests.
-- [ ] RAG retrieval quality evaluation.
-- [ ] Enhanced collaboration features in study rooms.
 
 ---
 

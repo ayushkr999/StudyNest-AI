@@ -83,7 +83,7 @@ export const StudyRoomsPage = () => {
             <span>Collaborative Study Rooms</span>
           </h1>
           <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-            Real-time peer chat with live presence and on-demand Gemini AI tutor assistance via <span className="font-mono text-emerald-600">@ai</span>.
+            Real-time peer chat with live presence and on-demand StudyNest AI tutor assistance via <span className="font-mono text-emerald-600">@ai</span>.
           </p>
         </div>
 

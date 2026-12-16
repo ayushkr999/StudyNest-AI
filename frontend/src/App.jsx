@@ -23,6 +23,7 @@ import { QuizzesPage } from './pages/QuizzesPage';
 import { QuizPlayerPage } from './pages/QuizPlayerPage';
 import { StudyRoomsPage } from './pages/StudyRoomsPage';
 import { RoomChatPage } from './pages/RoomChatPage';
+import { CareerAssistantPage } from './pages/CareerAssistantPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
@@ -58,6 +59,7 @@ export const App = () => {
           <Route path="/quizzes/:id" element={<QuizPlayerPage />} />
           <Route path="/study-rooms" element={<StudyRoomsPage />} />
           <Route path="/study-rooms/:code" element={<RoomChatPage />} />
+          <Route path="/career-assistant" element={<CareerAssistantPage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Route>
       </Route>

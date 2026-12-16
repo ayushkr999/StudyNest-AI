@@ -110,7 +110,7 @@ export const FlashcardsPage = () => {
             <span>AI Flashcards & Spaced Repetition</span>
           </h1>
           <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-            Build active recall decks from notes, PDF documents, or generate them automatically using Gemini.
+            Build active recall decks from notes, PDF documents, or generate them automatically using Groq AI.
           </p>
         </div>
 
@@ -196,7 +196,7 @@ export const FlashcardsPage = () => {
         <EmptyState
           icon={Layers}
           title="No flashcard decks yet"
-          description="Generate flashcard decks from your notes with Gemini AI or create a deck manually to master definitions and formulas."
+          description="Generate flashcard decks from your notes with StudyNest AI or create a deck manually to master definitions and formulas."
           actionText="Generate AI Flashcards"
           onAction={() => setIsAiModalOpen(true)}
         />
@@ -242,7 +242,7 @@ export const FlashcardsPage = () => {
       <Modal
         isOpen={isAiModalOpen}
         onClose={() => setIsAiModalOpen(false)}
-        title="Generate AI Flashcards with Gemini"
+        title="Generate AI Flashcards with StudyNest AI"
       >
         <form onSubmit={handleGenerateAiDeck} className="space-y-4">
           <Input

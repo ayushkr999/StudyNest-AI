@@ -9,6 +9,7 @@ import flashcardReducer from '../features/flashcards/flashcardSlice';
 import quizReducer from '../features/quizzes/quizSlice';
 import studyRoomReducer from '../features/studyRooms/studyRoomSlice';
 import dashboardReducer from '../features/dashboard/dashboardSlice';
+import careerReducer from '../features/career/careerSlice';
 
 export const store = configureStore({
   reducer: {
@@ -22,6 +23,7 @@ export const store = configureStore({
     quizzes: quizReducer,
     studyRooms: studyRoomReducer,
     dashboard: dashboardReducer,
+    career: careerReducer,
   },
   devTools: process.env.NODE_ENV !== 'production',
 });

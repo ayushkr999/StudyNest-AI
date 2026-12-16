@@ -179,11 +179,11 @@ export const QuizPlayerPage = () => {
                   let optionClass =
                     'border-neutral-200 dark:border-neutral-700 bg-neutral-50/50 dark:bg-neutral-800/40 text-neutral-700 dark:text-neutral-300';
 
-                  if (lastAttemptResult) {
-                    if (opt === q.correctAnswer) {
+                  if (lastAttemptResult && evaluatedAnswer) {
+                    if (opt === evaluatedAnswer.correctAnswer) {
                       optionClass =
                         'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 font-bold';
-                    } else if (isSelected && opt !== q.correctAnswer) {
+                    } else if (isSelected && opt !== evaluatedAnswer.correctAnswer) {
                       optionClass =
                         'border-red-400 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 font-medium';
                     }
@@ -205,13 +205,13 @@ export const QuizPlayerPage = () => {
               </div>
 
               {/* Explanation after submission */}
-              {lastAttemptResult && q.explanation && (
+              {lastAttemptResult && evaluatedAnswer?.explanation && (
                 <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200 dark:border-neutral-700 text-xs">
                   <span className="font-bold text-emerald-700 dark:text-emerald-400 block mb-1">
                     Explanation:
                   </span>
                   <p className="text-neutral-600 dark:text-neutral-300 leading-relaxed">
-                    {q.explanation}
+                    {evaluatedAnswer.explanation}
                   </p>
                 </div>
               )}

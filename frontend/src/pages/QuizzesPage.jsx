@@ -66,7 +66,7 @@ export const QuizzesPage = () => {
     );
 
     if (!res.error) {
-      dispatch(addToast({ message: 'Quiz created with Gemini AI!', type: 'success' }));
+      dispatch(addToast({ message: 'Quiz created with StudyNest AI!', type: 'success' }));
       setIsGenerateOpen(false);
       navigate(`/quizzes/${res.payload._id}`);
     } else {
@@ -84,7 +84,7 @@ export const QuizzesPage = () => {
             <span>AI Quiz Generator & Assessments</span>
           </h1>
           <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-            Test comprehension with multiple-choice quizzes created dynamically by Gemini from your study material.
+            Test comprehension with multiple-choice quizzes created dynamically by Groq AI from your study material.
           </p>
         </div>
 
@@ -169,7 +169,7 @@ export const QuizzesPage = () => {
           <EmptyState
             icon={HelpCircle}
             title="No quizzes generated yet"
-            description="Use Gemini to generate a quiz from any topic, lecture note, or uploaded textbook."
+            description="Use StudyNest AI to generate a quiz from any topic, lecture note, or uploaded textbook."
             actionText="Generate Quiz"
             onAction={() => setIsGenerateOpen(true)}
           />

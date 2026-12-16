@@ -201,7 +201,7 @@ export const SettingsPage = () => {
           <div className="p-4 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200 dark:border-neutral-700 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
-                Gemini Generative AI
+                Groq Generative AI
               </p>
               <p className="text-[11px] text-neutral-400">RAG & Chat Engine</p>
             </div>
@@ -213,7 +213,7 @@ export const SettingsPage = () => {
           <div className="p-4 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200 dark:border-neutral-700 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
-                Qdrant Cloud
+                Pinecone Vector DB
               </p>
               <p className="text-[11px] text-neutral-400">Vector Embeddings</p>
             </div>

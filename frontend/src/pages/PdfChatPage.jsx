@@ -96,7 +96,7 @@ export const PdfChatPage = () => {
                   : activeDocs[0]?.title || 'Document Q&A'}
               </p>
               <p className="text-[11px] text-neutral-400">
-                Semantic retrieval powered by Qdrant & Gemini
+                Semantic retrieval powered by Pinecone & Groq AI
               </p>
             </div>
           </div>

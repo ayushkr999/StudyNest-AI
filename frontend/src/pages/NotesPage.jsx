@@ -223,7 +223,7 @@ export const NotesPage = () => {
         <EmptyState
           icon={FileText}
           title="No study notes found"
-          description="Create your first note to start drafting, formatting Markdown, or synthesizing notes with Gemini AI."
+          description="Create your first note to start drafting, formatting Markdown, or synthesizing notes with StudyNest AI."
           actionText="Create New Note"
           onAction={() => navigate('/notes/new')}
         />

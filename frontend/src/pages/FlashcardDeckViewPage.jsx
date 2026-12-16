@@ -256,7 +256,7 @@ export const FlashcardDeckViewPage = () => {
             Deck is currently empty
           </h3>
           <p className="text-xs text-neutral-500 max-w-sm mx-auto mt-1 mb-4">
-            Add cards to this deck or generate them with Gemini to start studying.
+            Add cards to this deck or generate them with StudyNest AI to start studying.
           </p>
           <Button onClick={() => setIsAddCardOpen(true)} variant="accent" size="sm">
             Add First Card

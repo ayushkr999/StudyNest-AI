@@ -38,40 +38,68 @@ export const RoomChatPage = () => {
   const [messageInput, setMessageInput] = useState('');
   const [copied, setCopied] = useState(false);
   const messagesEndRef = useRef(null);
+  const joinedRoomIdRef = useRef(null);
 
   useEffect(() => {
+    let isMounted = true;
     dispatch(clearActiveRoom());
+
+    const handleNewMessage = (msg) => {
+      dispatch(addMessage(msg));
+    };
+
+    const handleRoomPresence = (data) => {
+      if (data?.activeMembers) {
+        dispatch(setRoomPresence(data.activeMembers));
+      }
+    };
+
+    const handleAiTyping = (data) => {
+      dispatch(setAiTyping(Boolean(data?.isTyping)));
+    };
+
+    const handleWsError = (data) => {
+      if (data?.message) {
+        dispatch(addToast({ message: data.message, type: 'error' }));
+      }
+    };
+
+    const handleConnect = () => {
+      if (joinedRoomIdRef.current) {
+        getSocket().emit('join_room', { roomId: joinedRoomIdRef.current });
+      }
+    };
+
     dispatch(fetchRoomByCode(code)).then((res) => {
+      if (!isMounted) return;
       if (!res.error && res.payload) {
-        dispatch(fetchRoomMessages(res.payload._id));
+        const roomId = res.payload._id;
+        joinedRoomIdRef.current = roomId;
+        dispatch(fetchRoomMessages(roomId));
 
-        // Connect socket & join room
         const socket = connectSocket();
-        socket.emit('join_room', { roomId: res.payload._id });
-
-        socket.on('new_message', (msg) => {
-          dispatch(addMessage(msg));
-        });
-
-        socket.on('room_presence', (data) => {
-          if (data.activeMembers) {
-            dispatch(setRoomPresence(data.activeMembers));
-          }
-        });
-
-        socket.on('ai_typing', (data) => {
-          dispatch(setAiTyping(data.isTyping));
-        });
+        socket.on('new_message', handleNewMessage);
+        socket.on('room_presence', handleRoomPresence);
+        socket.on('ai_typing', handleAiTyping);
+        socket.on('error', handleWsError);
+        socket.on('connect', handleConnect);
+        socket.emit('join_room', { roomId });
       }
     });
 
     return () => {
+      isMounted = false;
       const socket = getSocket();
-      if (socket && activeRoom?._id) {
-        socket.emit('leave_room', { roomId: activeRoom._id });
-        socket.off('new_message');
-        socket.off('room_presence');
-        socket.off('ai_typing');
+      if (socket && joinedRoomIdRef.current) {
+        socket.emit('leave_room', { roomId: joinedRoomIdRef.current });
+        joinedRoomIdRef.current = null;
+      }
+      if (socket) {
+        socket.off('new_message', handleNewMessage);
+        socket.off('room_presence', handleRoomPresence);
+        socket.off('ai_typing', handleAiTyping);
+        socket.off('error', handleWsError);
+        socket.off('connect', handleConnect);
       }
     };
   }, [dispatch, code]);
@@ -258,7 +286,7 @@ export const RoomChatPage = () => {
           </div>
 
           <div className="mt-4 p-3 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900 text-[11px] text-emerald-800 dark:text-emerald-300">
-            Tip: Type <span className="font-bold">@ai</span> in the chat box to invoke Gemini to resolve group doubts in real-time.
+            Tip: Type <span className="font-bold">@ai</span> in the chat box to invoke StudyNest AI to resolve group doubts in real-time.
           </div>
         </div>
       </div>

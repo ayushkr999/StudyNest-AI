@@ -71,7 +71,7 @@ export const PdfLibraryPage = () => {
     if (!res.error) {
       dispatch(
         addToast({
-          message: 'PDF uploaded! LangChain text extraction and Qdrant indexing started.',
+          message: 'PDF uploaded! LangChain text extraction and Pinecone indexing started.',
           type: 'success',
         })
       );
@@ -85,7 +85,7 @@ export const PdfLibraryPage = () => {
 
   const handleDelete = async (e, id) => {
     e.stopPropagation();
-    if (window.confirm('Delete this document and all associated Qdrant vector embeddings?')) {
+    if (window.confirm('Delete this document and all associated Pinecone vector embeddings?')) {
       await dispatch(deleteDocument(id));
       dispatch(addToast({ message: 'Document and vectors removed.', type: 'info' }));
     }
@@ -122,7 +122,7 @@ export const PdfLibraryPage = () => {
             <span>RAG Document Library</span>
           </h1>
           <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-            Upload textbooks, lecture slides, and notes. LangChain splits text and Qdrant Cloud indexes embeddings for semantic search.
+            Upload textbooks, lecture slides, and notes. LangChain splits text and Pinecone indexes embeddings for semantic search.
           </p>
         </div>
 

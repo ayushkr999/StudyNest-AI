@@ -230,7 +230,7 @@ export const NoteEditorPage = () => {
             </button>
           </div>
 
-          {/* Gemini AI Summarize Note */}
+          {/* StudyNest AI Summarize Note */}
           {!isNew && (
             <Button
               onClick={() => setIsAiModalOpen(true)}
@@ -302,7 +302,7 @@ export const NoteEditorPage = () => {
       <Modal
         isOpen={isAiModalOpen}
         onClose={() => setIsAiModalOpen(false)}
-        title="Summarize Note with Gemini AI"
+        title="Summarize Note with StudyNest AI"
         maxWidth="max-w-2xl"
       >
         <div className="space-y-4">
