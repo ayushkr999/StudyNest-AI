@@ -2,16 +2,19 @@
 
 import asyncio
 import logging
-from typing import Optional
+import os
+from typing import TYPE_CHECKING, Any, Optional
 from langchain_core.embeddings import Embeddings
-from sentence_transformers import SentenceTransformer
 
 from app.config.settings import settings
 from app.utils.exceptions import ApiError
 
+if TYPE_CHECKING:
+    from sentence_transformers import SentenceTransformer
+
 logger = logging.getLogger("studynest.ai.embeddings")
 
-_model_instance: Optional[SentenceTransformer] = None
+_model_instance: Optional[Any] = None
 _model_name_loaded: Optional[str] = None
 
 
@@ -20,14 +23,20 @@ def is_embeddings_configured() -> bool:
     return bool(settings.EMBEDDING_MODEL and settings.EMBEDDING_MODEL.strip())
 
 
-def get_sentence_transformer(model_name: Optional[str] = None) -> SentenceTransformer:
-    """Load and cache the SentenceTransformer model (default: sentence-transformers/all-MiniLM-L6-v2, 384 dims)."""
+def get_sentence_transformer(model_name: Optional[str] = None) -> "SentenceTransformer":
+    """Lazily import and cache SentenceTransformer (default: sentence-transformers/all-MiniLM-L6-v2, 384 dims)."""
     global _model_instance, _model_name_loaded
     target_model = model_name or settings.EMBEDDING_MODEL or "sentence-transformers/all-MiniLM-L6-v2"
     if _model_instance is None or _model_name_loaded != target_model:
         try:
+            # Cap CPU threads on memory-constrained hosts like Render before importing torch
+            os.environ.setdefault("OMP_NUM_THREADS", "2")
+            os.environ.setdefault("MKL_NUM_THREADS", "2")
+            os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+            from sentence_transformers import SentenceTransformer
+
             logger.info("[Embeddings] Loading SentenceTransformer model '%s'...", target_model)
-            _model_instance = SentenceTransformer(target_model)
+            _model_instance = SentenceTransformer(target_model, device="cpu")
             _model_name_loaded = target_model
         except Exception as exc:
             logger.error("[Embeddings] Failed to load model '%s': %s", target_model, exc)
