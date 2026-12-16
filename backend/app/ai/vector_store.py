@@ -20,7 +20,13 @@ from pinecone import (
     UnauthorizedException,
 )
 
-from app.config.settings import ENV_FILE, clean_env_value, load_backend_env
+from app.config.settings import (
+    ENV_FILE,
+    RENDER_SECRET_ENV_FILE,
+    clean_env_value,
+    get_settings,
+    load_backend_env,
+)
 from app.core.config import settings
 from app.utils.exceptions import ApiError
 
@@ -32,22 +38,24 @@ _verified_indexes: dict[str, str] = {}  # index_name -> host
 
 
 def _resolve_pinecone_api_key() -> str:
-    """Resolve PINECONE_API_KEY from OS environment, Settings, or backend/.env."""
+    """Resolve PINECONE_API_KEY from OS environment, Settings, or .env / Render Secret Files."""
+    load_backend_env()
+    live_settings = get_settings()
     candidates = [
         os.environ.get("PINECONE_API_KEY"),
-        getattr(settings, "PINECONE_API_KEY", None),
+        getattr(live_settings, "PINECONE_API_KEY", None),
     ]
     for candidate in candidates:
         cleaned = clean_env_value(candidate) if isinstance(candidate, str) else ""
         if cleaned:
             return str(cleaned)
 
-    if ENV_FILE.exists():
-        load_backend_env()
-        file_val = dotenv_values(ENV_FILE).get("PINECONE_API_KEY")
-        cleaned = clean_env_value(file_val) if isinstance(file_val, str) else ""
-        if cleaned:
-            return str(cleaned)
+    for env_path in (ENV_FILE, RENDER_SECRET_ENV_FILE):
+        if env_path.is_file():
+            file_val = dotenv_values(env_path).get("PINECONE_API_KEY")
+            cleaned = clean_env_value(file_val) if isinstance(file_val, str) else ""
+            if cleaned:
+                return str(cleaned)
     return ""
 
 
@@ -142,12 +150,19 @@ def get_pinecone_client() -> Optional[Pinecone]:
 def check_pinecone_connection_sync() -> dict[str, Any]:
     """Validate PINECONE_API_KEY, client initialization, and target index metadata."""
     if not is_pinecone_configured():
+        # Log ONLY variable names and file existence booleans (never values) for Render debugging
+        pinecone_env_keys = sorted(k for k in os.environ.keys() if "PINECONE" in k.upper())
         return {
             "configured": False,
             "connected": False,
             "status": "missing_api_key",
             "index": settings.PINECONE_INDEX_NAME,
-            "detail": "PINECONE_API_KEY is missing or empty.",
+            "detail": (
+                "PINECONE_API_KEY is missing or empty "
+                f"(pinecone_env_keys={pinecone_env_keys}, "
+                f"backend_env_exists={ENV_FILE.is_file()}, "
+                f"render_secret_env_exists={RENDER_SECRET_ENV_FILE.is_file()})."
+            ),
         }
 
     try:

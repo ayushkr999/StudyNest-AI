@@ -9,27 +9,52 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
 ENV_FILE = BACKEND_ROOT / ".env"
+RENDER_SECRET_ENV_FILE = Path("/etc/secrets/.env")
+
+_ENV_FILES_ORDER = (ENV_FILE, RENDER_SECRET_ENV_FILE, Path(".env"))
+
+
+def _clean_str(val: object) -> str:
+    if val is None:
+        return ""
+    cleaned = str(val).strip()
+    if len(cleaned) >= 2 and cleaned[0] in "\"'" and cleaned[-1] == cleaned[0]:
+        cleaned = cleaned[1:-1].strip()
+    return cleaned
 
 
 def load_backend_env() -> None:
-    """Load `backend/.env` early without overriding non-empty OS env vars (e.g. Render)."""
-    if not ENV_FILE.exists():
-        return
-    # Standard load_dotenv(override=False) skips keys that exist as "" in os.environ.
-    # Fill missing or blank os.environ entries from backend/.env cleanly.
-    file_values = dotenv_values(ENV_FILE)
-    for key, val in file_values.items():
-        if val is None:
+    """Load `backend/.env` or Render `/etc/secrets/.env` without overriding non-empty OS env vars."""
+    # 1. Normalize any OS env keys with accidental whitespace or wrong case (e.g. 'PINECONE_API_KEY ')
+    for existing_key in list(os.environ.keys()):
+        canonical_key = existing_key.strip().upper()
+        if canonical_key and canonical_key != existing_key:
+            val = _clean_str(os.environ.get(existing_key))
+            if val and not _clean_str(os.environ.get(canonical_key)):
+                os.environ[canonical_key] = val
+
+    # 2. Fill missing or blank os.environ entries from .env / Render Secret Files
+    seen_paths: set[Path] = set()
+    for candidate in _ENV_FILES_ORDER:
+        try:
+            resolved = candidate.resolve()
+        except OSError:
+            resolved = candidate
+        if resolved in seen_paths or not candidate.is_file():
             continue
-        cleaned = str(val).strip()
-        if not cleaned:
-            continue
-        if len(cleaned) >= 2 and cleaned[0] in "\"'" and cleaned[-1] == cleaned[0]:
-            cleaned = cleaned[1:-1].strip()
-        current = os.environ.get(key)
-        if current is None or not current.strip():
-            os.environ[key] = cleaned
-    load_dotenv(dotenv_path=ENV_FILE, override=False)
+        seen_paths.add(resolved)
+        file_values = dotenv_values(candidate)
+        for key, val in file_values.items():
+            if not key or val is None:
+                continue
+            canonical_key = key.strip()
+            cleaned = _clean_str(val)
+            if not cleaned:
+                continue
+            current = _clean_str(os.environ.get(canonical_key))
+            if not current:
+                os.environ[canonical_key] = cleaned
+        load_dotenv(dotenv_path=candidate, override=False)
 
 
 load_backend_env()
