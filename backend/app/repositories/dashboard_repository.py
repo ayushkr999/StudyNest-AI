@@ -4,6 +4,7 @@ import asyncio
 from typing import Any
 
 from app.config.database import get_database
+from app.models.career_model import CAREER_ANALYSES_COLLECTION
 from app.models.folder_model import FOLDERS_COLLECTION
 from app.models.note_model import NOTES_COLLECTION
 from app.utils.mongo_utils import to_object_id
@@ -25,6 +26,7 @@ class DashboardRepository:
         quizzes_col = db["quizzes"]
         attempts_col = db["quizattempts"]
         rooms_col = db["studyrooms"]
+        career_col = db[CAREER_ANALYSES_COLLECTION]
 
         recent_notes_pipeline = [
             {"$match": {"user": user_oid, "isArchived": {"$ne": True}}},
@@ -110,6 +112,8 @@ class DashboardRepository:
             recent_attempts,
             flashcard_stats,
             attempt_stats,
+            total_career_analyses,
+            latest_career_analysis,
         ) = await asyncio.gather(
             notes_col.count_documents({"user": user_oid, "isArchived": {"$ne": True}}),
             folders_col.count_documents({"user": user_oid}),
@@ -124,6 +128,18 @@ class DashboardRepository:
             self._aggregate_list(attempts_col, recent_attempts_pipeline, 5),
             self._aggregate_list(cards_col, flashcard_stats_pipeline, 10),
             self._aggregate_list(attempts_col, attempt_stats_pipeline, 1),
+            career_col.count_documents({"user": user_oid}),
+            career_col.find_one(
+                {"user": user_oid},
+                projection={
+                    "jobTitle": 1,
+                    "companyName": 1,
+                    "overallMatchScore": 1,
+                    "analyzedAt": 1,
+                    "createdAt": 1,
+                },
+                sort=[("analyzedAt", -1), ("createdAt", -1)],
+            ),
         )
 
         return {
@@ -135,6 +151,8 @@ class DashboardRepository:
             "totalQuizzes": total_quizzes,
             "totalAttempts": total_attempts,
             "myRoomsCount": my_rooms_count,
+            "totalCareerAnalyses": total_career_analyses,
+            "latestCareerAnalysis": latest_career_analysis,
             "recentNotes": recent_notes,
             "recentDocuments": recent_documents,
             "recentAttempts": recent_attempts,

@@ -39,6 +39,11 @@ async def get_dashboard_analytics(user_id: str) -> dict[str, Any]:
             if len(weak_topics) >= 5:
                 break
 
+    latest_career = agg.get("latestCareerAnalysis")
+    latest_resume_score = (
+        latest_career.get("overallMatchScore") if latest_career is not None else None
+    )
+
     return {
         "metrics": {
             "totalNotes": agg["totalNotes"],
@@ -51,7 +56,13 @@ async def get_dashboard_analytics(user_id: str) -> dict[str, Any]:
             "myRoomsCount": agg["myRoomsCount"],
             "averageScore": average_score,
             "masteryRate": mastery_rate,
+            "totalCareerAnalyses": agg.get("totalCareerAnalyses", 0),
+            "latestResumeMatchScore": latest_resume_score,
+            "latestResumeJobTitle": (
+                latest_career.get("jobTitle") if latest_career is not None else None
+            ),
         },
+        "latestCareerAnalysis": serialize_doc(latest_career) if latest_career else None,
         "flashcardBreakdown": {
             "known": known_cards,
             "needsRevision": status_counts["needs_revision"],

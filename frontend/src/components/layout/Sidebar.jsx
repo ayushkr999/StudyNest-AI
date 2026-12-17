@@ -28,7 +28,7 @@ export const Sidebar = () => {
     { name: 'Flashcards', path: '/flashcards', icon: Layers },
     { name: 'Quizzes', path: '/quizzes', icon: HelpCircle },
     { name: 'Study Rooms', path: '/study-rooms', icon: Users },
-    { name: 'Career Assistant', path: '/career-assistant', icon: Briefcase },
+    { name: 'AI Career Assistant', path: '/career-assistant', icon: Briefcase },
     { name: 'Settings', path: '/settings', icon: Settings },
   ];
 

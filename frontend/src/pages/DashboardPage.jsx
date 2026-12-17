@@ -16,12 +16,13 @@ import {
   TrendingUp,
   AlertTriangle,
   Sparkles,
+  Briefcase,
 } from 'lucide-react';
 
 export const DashboardPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { data, loading } = useSelector((state) => state.dashboard);
+  const { data, loading, error } = useSelector((state) => state.dashboard);
   const user = useSelector((state) => state.auth.user);
 
   useEffect(() => {
@@ -29,6 +30,9 @@ export const DashboardPage = () => {
   }, [dispatch]);
 
   const metrics = data?.metrics || {};
+  const hasResumeMatch =
+    metrics.latestResumeMatchScore !== null &&
+    metrics.latestResumeMatchScore !== undefined;
 
   return (
     <div className="space-y-8">
@@ -87,8 +91,16 @@ export const DashboardPage = () => {
         </div>
       </div>
 
+      {/* Error Banner */}
+      {error && (
+        <div className="p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-xs text-red-700 dark:text-red-300 flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
       {/* Metrics Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
         {/* Metric 1 */}
         <div className="p-5 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-sm">
           <div className="flex items-center justify-between">
@@ -178,6 +190,55 @@ export const DashboardPage = () => {
               </div>
               <p className="text-xs text-neutral-500 mt-0.5">
                 {metrics.totalAttempts ?? 0} attempts completed
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Metric 5: Resume Match Score */}
+        <div
+          onClick={() => navigate('/career-assistant')}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              navigate('/career-assistant');
+            }
+          }}
+          title={
+            metrics.latestResumeJobTitle
+              ? `Latest analysis: ${metrics.latestResumeJobTitle}`
+              : 'Open AI Career Assistant'
+          }
+          className="p-5 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-sm cursor-pointer hover:border-emerald-400 dark:hover:border-emerald-600 transition-colors"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+              Resume Match Score
+            </span>
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center">
+              <Briefcase className="w-4 h-4" />
+            </div>
+          </div>
+          {loading ? (
+            <Skeleton className="h-8 w-16 mt-3" />
+          ) : hasResumeMatch ? (
+            <div className="mt-3">
+              <div className="text-2xl font-bold text-neutral-900 dark:text-neutral-100">
+                {metrics.latestResumeMatchScore}%
+              </div>
+              <p className="text-xs text-neutral-500 mt-0.5">
+                Latest job compatibility score
+              </p>
+            </div>
+          ) : (
+            <div className="mt-3">
+              <div className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
+                No analysis yet
+              </div>
+              <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-0.5">
+                Run AI Career Assistant →
               </p>
             </div>
           )}
