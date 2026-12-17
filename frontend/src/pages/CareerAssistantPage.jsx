@@ -16,11 +16,11 @@ import { Input } from '../components/common/Input';
 import { EmptyState } from '../components/common/EmptyState';
 import { CardSkeleton, Skeleton } from '../components/common/Skeleton';
 import { ResumeManager } from '../components/career/ResumeManager';
-import { MatchScoreOverview } from '../components/career/MatchScoreOverview';
+import { MatchScoreBanner, MatchScoreOverview } from '../components/career/MatchScoreOverview';
 import { SkillsAnalysisGrid } from '../components/career/SkillsAnalysisGrid';
 import { CareerCoachingPanel } from '../components/career/CareerCoachingPanel';
 import { AnalysisHistoryPanel } from '../components/career/AnalysisHistoryPanel';
-import { AlertCircle, Briefcase, Sparkles, X } from 'lucide-react';
+import { AlertCircle, Briefcase, Sparkles, Upload, X } from 'lucide-react';
 
 export const CareerAssistantPage = () => {
   const dispatch = useDispatch();
@@ -154,9 +154,23 @@ export const CareerAssistantPage = () => {
         setPendingFile(null);
         dispatch(fetchResumes());
       }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       dispatch(addToast({ message: res.payload || 'Analysis failed.', type: 'error' }));
     }
+  };
+
+  const handleJdFileUpload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!/\.(txt|md)$/i.test(file.name) && !file.type.startsWith('text/')) {
+      dispatch(addToast({ message: 'Upload a .txt or .md job description file, or paste text directly.', type: 'error' }));
+      return;
+    }
+    const text = await file.text();
+    setJobDescription(text.slice(0, 25000));
+    dispatch(addToast({ message: `Loaded job description from ${file.name}.`, type: 'info' }));
   };
 
   const handleDeleteHistory = async (id) => {
@@ -178,13 +192,17 @@ export const CareerAssistantPage = () => {
           <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
             <Briefcase className="w-5 h-5" />
           </div>
-          <span>AI Career Assistant – Resume &amp; Job Match</span>
+          <span>AI Career Assistant</span>
         </h1>
         <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1.5">
-          Compare your PDF resume against any job description with skill alias normalization,
-          deterministic + Gemini embedding semantic scoring, and grounded Groq coaching.
+          Analyze your resume against job descriptions using AI.
         </p>
       </div>
+
+      {/* Prominent Match Score Banner Above the Fold */}
+      {!analyzing && !loadingDetail && currentAnalysis && (
+        <MatchScoreBanner analysis={currentAnalysis} />
+      )}
 
       {/* API Error Alert */}
       {error && (
@@ -248,19 +266,31 @@ export const CareerAssistantPage = () => {
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                 <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
                   Target Job Description
                 </label>
-                <span
-                  className={`text-[11px] font-medium ${
-                    jdCharCount >= 30
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : 'text-neutral-400'
-                  }`}
-                >
-                  {jdCharCount} / 30+ chars required
-                </span>
+                <div className="flex items-center gap-3">
+                  <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 cursor-pointer hover:underline">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Upload JD (.txt/.md)</span>
+                    <input
+                      type="file"
+                      accept=".txt,.md,text/plain"
+                      onChange={handleJdFileUpload}
+                      className="sr-only"
+                    />
+                  </label>
+                  <span
+                    className={`text-[11px] font-medium ${
+                      jdCharCount >= 30
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : 'text-neutral-400'
+                    }`}
+                  >
+                    {jdCharCount} / 30+ chars required
+                  </span>
+                </div>
               </div>
               <textarea
                 rows={7}
@@ -323,7 +353,7 @@ export const CareerAssistantPage = () => {
         </div>
       ) : currentAnalysis ? (
         <div className="space-y-6">
-          <MatchScoreOverview analysis={currentAnalysis} />
+          <MatchScoreOverview analysis={currentAnalysis} includeBanner={false} />
           <SkillsAnalysisGrid analysis={currentAnalysis} />
           <CareerCoachingPanel analysis={currentAnalysis} />
         </div>

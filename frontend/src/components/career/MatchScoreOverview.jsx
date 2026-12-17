@@ -62,7 +62,7 @@ const CircularScoreRing = ({ score }) => {
   );
 };
 
-export const MatchScoreOverview = ({ analysis }) => {
+export const MatchScoreBanner = ({ analysis }) => {
   if (!analysis) return null;
 
   const score = analysis.overallMatchScore ?? 0;
@@ -91,57 +91,71 @@ export const MatchScoreOverview = ({ analysis }) => {
       : breakdown.similarityMethod || 'Lexical Fallback';
 
   return (
-    <div className="space-y-6">
-      {/* Match Score Banner */}
-      <div className="rounded-2xl bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-900 p-6 text-white shadow-md flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-emerald-300 text-xs font-semibold uppercase tracking-wider">
-            <Target className="w-4 h-4" />
-            <span>Career Match Report</span>
-          </div>
-          <h2 className="text-2xl font-extrabold tracking-tight">
-            {analysis.jobTitle}
-            {analysis.companyName ? ` @ ${analysis.companyName}` : ''}
-          </h2>
-          <p className="text-xs text-emerald-100/85">
-            Resume: {analysis.resumeRef?.originalName || 'Uploaded PDF'} • {matched.length} Matched •{' '}
-            {missingMandatory.length} Missing Mandatory • {partial.length} Partial
-          </p>
-
-          {/* Deterministic vs Semantic Score Summary */}
-          <div className="pt-2 flex flex-wrap gap-3">
-            {deterministicPct !== null && (
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs">
-                <Layers className="w-3.5 h-3.5 text-emerald-300" />
-                <span className="text-emerald-100">Deterministic Match:</span>
-                <span className="font-bold text-white">
-                  {deterministicPct}% ({detEarned.toFixed(1)}/{detMax} pts)
-                </span>
-              </div>
-            )}
-            {semanticPct !== null && (
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs">
-                <Cpu className="w-3.5 h-3.5 text-sky-300" />
-                <span className="text-emerald-100">Semantic Match ({similarityMethodLabel}):</span>
-                <span className="font-bold text-white">
-                  {semanticPct}%
-                  {typeof analysis.semanticSimilarity === 'number'
-                    ? ` (cosine ${analysis.semanticSimilarity.toFixed(2)})`
-                    : ''}
-                </span>
-              </div>
-            )}
-          </div>
+    <div className="rounded-2xl bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-900 p-6 text-white shadow-md flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+      <div className="space-y-2">
+        <div className="flex items-center gap-2 text-emerald-300 text-xs font-semibold uppercase tracking-wider">
+          <Target className="w-4 h-4" />
+          <span>Resume Match Score</span>
         </div>
+        <h2 className="text-2xl font-extrabold tracking-tight">
+          {analysis.jobTitle}
+          {analysis.companyName ? ` @ ${analysis.companyName}` : ''}
+        </h2>
+        <p className="text-xs text-emerald-100/85">
+          Resume: {analysis.resumeRef?.originalName || 'Uploaded PDF'} • {matched.length} Matched •{' '}
+          {missingMandatory.length} Missing Mandatory • {partial.length} Partial
+        </p>
 
-        <CircularScoreRing score={score} />
+        {/* Deterministic vs Semantic Score Summary */}
+        <div className="pt-2 flex flex-wrap gap-3">
+          {deterministicPct !== null && (
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs">
+              <Layers className="w-3.5 h-3.5 text-emerald-300" />
+              <span className="text-emerald-100">Deterministic Match:</span>
+              <span className="font-bold text-white">
+                {deterministicPct}% ({detEarned.toFixed(1)}/{detMax} pts)
+              </span>
+            </div>
+          )}
+          {semanticPct !== null && (
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs">
+              <Cpu className="w-3.5 h-3.5 text-sky-300" />
+              <span className="text-emerald-100">Semantic Match ({similarityMethodLabel}):</span>
+              <span className="font-bold text-white">
+                {semanticPct}%
+                {typeof analysis.semanticSimilarity === 'number'
+                  ? ` (cosine ${analysis.semanticSimilarity.toFixed(2)})`
+                  : ''}
+              </span>
+            </div>
+          )}
+        </div>
       </div>
+
+      <CircularScoreRing score={score} />
+    </div>
+  );
+};
+
+export const MatchScoreOverview = ({ analysis, includeBanner = true }) => {
+  if (!analysis) return null;
+
+  const breakdown = analysis.scoringBreakdown || {};
+  const components = breakdown.components || [];
+  const similarityMethodLabel =
+    breakdown.similarityMethod === 'gemini-embeddings'
+      ? 'Gemini Embeddings'
+      : breakdown.similarityMethod || 'Lexical Fallback';
+
+  return (
+    <div className="space-y-6">
+      {includeBanner && <MatchScoreBanner analysis={analysis} />}
 
       {/* Detailed Scoring Breakdown */}
       <div className="p-6 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
-            Detailed Scoring Breakdown
+            Skill Gap &amp; Detailed Scoring Breakdown
           </h3>
           <Badge variant="info" size="xs">
             Method: {breakdown.method || 'deterministic-plus-semantic'} ({similarityMethodLabel})
