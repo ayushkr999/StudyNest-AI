@@ -88,16 +88,18 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    register_rate_limiter(app)
+    register_exception_handlers(app)
+
+    # Register CORSMiddleware last so it runs outermost (handles OPTIONS preflights
+    # and attaches CORS headers even on 401/429/500 responses).
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.allowed_origins,
         allow_credentials=True,
-        allow_methods=["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-        allow_headers=["Content-Type", "Authorization", "X-Requested-With"],
+        allow_methods=["*"],
+        allow_headers=["*"],
     )
-
-    register_rate_limiter(app)
-    register_exception_handlers(app)
 
     settings.uploads_path.mkdir(parents=True, exist_ok=True)
     app.mount("/uploads", StaticFiles(directory=str(settings.uploads_path)), name="uploads")

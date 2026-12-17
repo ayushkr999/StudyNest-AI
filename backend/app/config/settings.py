@@ -148,14 +148,22 @@ class Settings(BaseSettings):
 
     @property
     def is_production(self) -> bool:
-        """Check whether backend is running in production mode."""
-        return self.runtime_env == "production"
+        """Check whether backend is running in production or Render HTTPS mode."""
+        return self.runtime_env == "production" or bool(
+            os.environ.get("RENDER") or os.environ.get("RENDER_EXTERNAL_URL")
+        )
 
     @property
     def allowed_origins(self) -> list[str]:
         """Return deduplicated list of allowed CORS origins."""
+        env_origins = [
+            part.strip()
+            for part in (self.CLIENT_URL or "").split(",")
+            if part and part.strip()
+        ]
         candidates = [
-            self.CLIENT_URL,
+            "https://study-nest-ai-eight.vercel.app",
+            *env_origins,
             "https://studynest-3zx8s6boc-devayush761-7213s-projects.vercel.app",
             "http://localhost:5173",
             "http://127.0.0.1:5173",
