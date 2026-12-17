@@ -1,4 +1,4 @@
-<div align="center">
+ <div align="center">
 
 # 🪺 StudyNest AI
 
@@ -6,7 +6,7 @@
 
 An AI-powered collaborative learning, RAG study assistant, and career readiness platform with smart notes, PDF question answering (RAG), flashcards, quizzes, real-time study rooms, and Job Description vs Resume analysis.
 
-[![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen?style=for-the-badge)](https://studynest-3zx8s6boc-devayush761-7213s-projects.vercel.app/)
+[![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen?style=for-the-badge)](https://study-nest-ai-eight.vercel.app/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](./LICENSE)
 
 ## 🛠️ Tech Stack
@@ -29,7 +29,7 @@ An AI-powered collaborative learning, RAG study assistant, and career readiness 
 ![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white)
 ![Render](https://img.shields.io/badge/Render-46E3B7?logo=render&logoColor=black)
 
-[Live Demo](https://studynest-3zx8s6boc-devayush761-7213s-projects.vercel.app/) · [Report a Bug](https://github.com/ayushkr999/StudyNest-AI/issues) · [Request a Feature](https://github.com/ayushkr999/StudyNest-AI/issues)
+[Live Demo](https://study-nest-ai-eight.vercel.app/) · [Report a Bug](https://github.com/ayushkr999/StudyNest-AI/issues) · [Request a Feature](https://github.com/ayushkr999/StudyNest-AI/issues)
 
 </div>
 
@@ -357,6 +357,7 @@ VITE_WS_URL=ws://localhost:8000
 | AI Inference | [Groq](https://groq.com/) |
 
 ### Backend on Render
+
 - **Root Directory**: `backend`
 - **Runtime**: `Python 3`
 - **Build Command**: `pip install --no-cache-dir -r requirements.txt`
@@ -364,6 +365,7 @@ VITE_WS_URL=ws://localhost:8000
 - **Required Env Vars**: `ENVIRONMENT=production`, `CLIENT_URL`, `MONGO_URI`, `JWT_SECRET`, `GROQ_API_KEY`, `GROQ_MODEL=openai/gpt-oss-120b`, `GROQ_BASE_URL=https://api.groq.com/openai/v1`, `GEMINI_API_KEY`, `GEMINI_EMBEDDING_MODEL=gemini-embedding-001`, `GEMINI_EMBEDDING_DIM=768`, `PINECONE_API_KEY`, `PINECONE_INDEX_NAME=studynest-ai`, `PINECONE_CLOUD=aws`, `PINECONE_REGION=us-east-1`
 
 ### Frontend on Vercel
+
 - **Root Directory**: `frontend`
 - **Framework Preset**: `Vite`
 - **Build Command**: `npm run build`
@@ -372,7 +374,7 @@ VITE_WS_URL=ws://localhost:8000
 
 ### Live Application
 
-[🚀 Open StudyNest AI](https://studynest-3zx8s6boc-devayush761-7213s-projects.vercel.app/)
+[🚀 Open StudyNest AI](https://study-nest-ai-eight.vercel.app/)
 
 ---
 
